@@ -1,14 +1,37 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const disableHmrClientWsPlugin = (): Plugin => ({
+  name: 'disable-hmr-client-ws',
+  apply: 'serve',
+  enforce: 'post',
+  transform(code, id) {
+    if (process.env.DISABLE_HMR !== 'true') return null;
+    if (!id.includes('vite/dist/client/client.mjs')) return null;
+
+    return code
+      .replace(
+        'transport.connect(createHMRHandler(handleMessage));',
+        '/* WebSocket disabled via DISABLE_HMR */'
+      )
+      .replace(
+        'ws.send(JSON.stringify(data));',
+        'ws?.send(JSON.stringify(data));'
+      );
+  },
+});
+
 export default defineConfig(() => {
+  const disableHmr = process.env.DISABLE_HMR === 'true';
+
   return {
     plugins: [
       react(),
       tailwindcss(),
+      disableHmrClientWsPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'albero-ai-act.png'],
@@ -78,7 +101,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: !disableHmr,
           type: 'module',
         },
       }),
@@ -91,9 +114,10 @@ export default defineConfig(() => {
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
+      hmr: !disableHmr,
+      ws: disableHmr ? (false as const) : undefined,
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch: disableHmr ? null : {},
     },
   };
 });
