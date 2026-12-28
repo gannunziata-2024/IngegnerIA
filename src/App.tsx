@@ -10,7 +10,6 @@ import { SplashScreen } from './components/SplashScreen';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { SearchModal } from './components/SearchModal';
-import { AiAssistantModal } from './components/AiAssistantModal';
 import { SynthesisView } from './views/SynthesisView';
 import { DecisionTreeView } from './views/DecisionTreeView';
 import { PromptsView } from './views/PromptsView';
@@ -46,8 +45,6 @@ export default function App() {
 
   // Modals
   const [searchOpen, setSearchOpen] = useState(false);
-  const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
-  const [aiAssistantPrompt, setAiAssistantPrompt] = useState<string>('');
 
   // Bookmarks / Saved
   const [savedKeys, setSavedKeys] = useState<string[]>(() => {
@@ -118,11 +115,6 @@ export default function App() {
     } catch {}
   };
 
-  const openAiWithPrompt = (promptText: string) => {
-    setAiAssistantPrompt(promptText);
-    setAiAssistantOpen(true);
-  };
-
   // If splash is active, show the splash screen
   if (showSplash) {
     return <SplashScreen onFinish={handleSplashFinish} />;
@@ -144,7 +136,6 @@ export default function App() {
         <Header
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           onOpenSearch={() => setSearchOpen(true)}
-          onOpenAiAssistant={() => setAiAssistantOpen(true)}
           onReopenSplash={() => setShowSplash(true)}
           savedCount={savedKeys.length}
           onOpenSaved={() => navigateTo('salvati')}
@@ -177,7 +168,6 @@ export default function App() {
               onSelectPrompt={(id) => navigateTo('prompt', id ? String(id) : undefined)}
               isSaved={(k) => savedKeys.includes(k)}
               onToggleSave={toggleSave}
-              onOpenAiAssistantWithPrompt={openAiWithPrompt}
             />
           )}
 
@@ -279,14 +269,6 @@ export default function App() {
         onClose={() => setSearchOpen(false)}
         data={appData}
         onNavigate={navigateTo}
-      />
-
-      {/* AI Assistant Modal */}
-      <AiAssistantModal
-        isOpen={aiAssistantOpen}
-        onClose={() => setAiAssistantOpen(false)}
-        initialQuery={aiAssistantPrompt}
-        initialAction={aiAssistantPrompt ? 'optimize-prompt' : 'general'}
       />
     </div>
   );

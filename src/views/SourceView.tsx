@@ -54,7 +54,7 @@ export const SourceView: React.FC = () => {
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <Info className="w-7 h-7 text-sky-400" />
-            <span>Crediti e Autori</span>
+            <span>Crediti &amp; Note</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-2xl">
             La presente applicazione è basata sulla <em>Guida pratica sull&rsquo;Intelligenza Artificiale per l&rsquo;Ingegnere</em>, curata dal <strong>C3i</strong> ed edita dal <strong>CNI</strong>.
@@ -80,7 +80,7 @@ export const SourceView: React.FC = () => {
               C3i · Comitato Italiano Ingegneria dell&rsquo;Informazione
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Organo specialistico nazionale del CNI preposto alla promozione, allo sviluppo e alla diffusione della cultura dell&rsquo;ingegneria dell&rsquo;informazione e dell&rsquo;innovazione tecnologica.
+              Organismo di riferimento per il settore ICT costituito presso il Consiglio Nazionale degli Ingegneri (CNI). Composto dagli ingegneri dell&rsquo;informazione iscritti agli Ordini territoriali, nominati tramite delega del Consiglio del proprio Ordine.
             </p>
           </div>
 
@@ -93,7 +93,7 @@ export const SourceView: React.FC = () => {
               CNI · Consiglio Nazionale degli Ingegneri
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Ente pubblico non economico istituito per la rappresentanza istituzionale della professione di Ingegnere in Italia, custode del Codice Deontologico.
+              Ente Pubblico non economico sottoposto alla vigilanza del Ministero della Giustizia, ha come fine quello di promuovere, sviluppare e potenziare l&rsquo;attività degli Ingegneri, al fine di accrescerne la presenza fattiva nella società in cui operano.
             </p>
           </div>
         </div>

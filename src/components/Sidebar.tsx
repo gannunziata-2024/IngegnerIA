@@ -43,7 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'glossario', label: 'Glossario Tecnico', icon: HelpCircle, badge: '23' },
     { id: 'quiz', label: 'Autovalutazione', icon: GraduationCap, badge: '50 quesiti' },
     { id: 'salvati', label: 'Elementi Salvati', icon: Bookmark, badge: savedCount > 0 ? String(savedCount) : undefined },
-    { id: 'fonte', label: 'Crediti e Autori', icon: Info },
+    { id: 'fonte', label: 'Crediti & Note', icon: Info },
   ];
 
   const handleSelect = (id: string) => {

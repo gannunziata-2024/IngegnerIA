@@ -18,7 +18,6 @@ interface PromptsViewProps {
   onSelectPrompt: (id?: number) => void;
   isSaved: (key: string) => boolean;
   onToggleSave: (key: string) => void;
-  onOpenAiAssistantWithPrompt: (promptText: string) => void;
 }
 
 export const PromptsView: React.FC<PromptsViewProps> = ({
@@ -26,8 +25,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
   activePromptId,
   onSelectPrompt,
   isSaved,
-  onToggleSave,
-  onOpenAiAssistantWithPrompt
+  onToggleSave
 }) => {
   const [selectedId, setSelectedId] = useState<number>(activePromptId || prompts[0]?.id || 1);
   const [activeTab, setActiveTab] = useState<'origin' | 'custom' | 'generated'>('custom');
@@ -60,21 +58,11 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <Sparkles className="w-7 h-7 text-amber-400" />
-            <span>Prompt Ingegneristici Ufficiali CNI</span>
+            <span>Prompt Ingegneristici</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
-            8 template professionali collaudati per relazionare con LLM nel rispetto delle linee guida deontologiche del CNI.
+            8 template collaudati da utilizzare con chatbot di IA generativa.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => onOpenAiAssistantWithPrompt(currentText)}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all shadow-md"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Ottimizza con Gemini</span>
-          </button>
         </div>
       </div>
 

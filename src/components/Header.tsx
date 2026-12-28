@@ -1,12 +1,11 @@
 import React from 'react';
-import { Menu, Search, Sparkles, Play, LogOut, Bookmark, FileText } from 'lucide-react';
+import { Menu, Search, Play, LogOut, Bookmark, FileText } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
   onOpenSearch: () => void;
-  onOpenAiAssistant: () => void;
   onReopenSplash: () => void;
   savedCount: number;
   onOpenSaved: () => void;
@@ -15,7 +14,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   onToggleSidebar,
   onOpenSearch,
-  onOpenAiAssistant,
   onReopenSplash,
   savedCount,
   onOpenSaved
@@ -66,15 +64,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Install PWA Button */}
         <PWAInstallButton />
-
-        {/* AI Assistant button */}
-        <button
-          onClick={onOpenAiAssistant}
-          className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-500/20 transition-all hover:scale-[1.02]"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-slate-950" />
-          <span className="hidden xs:inline">Assistente AI</span>
-        </button>
 
         {/* Saved Items badge */}
         <button
