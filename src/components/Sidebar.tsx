@@ -41,7 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'checklist', label: 'Checklist di controllo', icon: CheckSquare, badge: '3' },
     { id: 'glossario', label: 'Glossario tecnico', icon: HelpCircle, badge: '23' },
     { id: 'quiz', label: 'Autovalutazione', icon: GraduationCap, badge: '50 quesiti' },
-    { id: 'albero', label: 'Albero decisionale AI Act', icon: GitFork, badge: 'Wizard' },
+    { id: 'albero', label: 'Albero decisionale', icon: GitFork, badge: 'Wizard' },
     { id: 'salvati', label: 'Elementi salvati', icon: Bookmark, badge: savedCount > 0 ? String(savedCount) : undefined },
     { id: 'fonte', label: 'Crediti e note', icon: Info },
   ];

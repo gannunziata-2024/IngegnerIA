@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GlossaryTerm } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 import { HelpCircle, Search, Copy, Check, Bookmark } from 'lucide-react';
 
 interface GlossaryViewProps {
@@ -21,7 +22,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
   });
 
   const handleCopy = (term: GlossaryTerm) => {
-    navigator.clipboard.writeText(`${term.term} (Guida pag. ${term.page}):\n${term.text}`);
+    navigator.clipboard.writeText(`${term.term} (${formatPdfPage(term.page)}):\n${term.text}`);
     setCopiedTerm(term.term);
     setTimeout(() => setCopiedTerm(null), 2000);
   };
@@ -109,8 +110,8 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
               </div>
 
               <div className="pt-3 border-t border-sky-500/10 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                <span>Riferimento: Guida</span>
-                <span>Pag. {t.page}</span>
+                <span>Riferimento</span>
+                <span>{formatPdfPage(t.page)}</span>
               </div>
             </div>
           );

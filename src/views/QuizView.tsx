@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { QuizQuestion } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 import { GraduationCap, CheckCircle2, XCircle, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 
 interface QuizViewProps {
@@ -136,7 +137,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
             </span>
             <span className="text-slate-500">·</span>
             <span className="text-xs text-slate-400 font-mono">
-              Parte {currentQ.part} · Pag. {currentQ.page}
+              Parte {currentQ.part} · {formatPdfPage(currentQ.page)}
             </span>
           </div>
 
@@ -216,7 +217,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
               <p>{currentQ.explanation}</p>
               {currentQ.evidence && (
                 <div className="pt-2 border-t border-sky-500/15 text-xs text-slate-300 italic">
-                  &ldquo;{currentQ.evidence}&rdquo; (Guida pag. {currentQ.page})
+                  &ldquo;{currentQ.evidence}&rdquo; ({formatPdfPage(currentQ.page)})
                 </div>
               )}
             </div>

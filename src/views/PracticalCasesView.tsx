@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { PracticalCase } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 import { Wrench, Search, Bookmark, Copy, Check, Filter, X } from 'lucide-react';
 
 interface PracticalCasesViewProps {
@@ -57,7 +58,7 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
   }, [indexedCases, selectedTopic, searchTerm]);
 
   const handleCopy = (c: PracticalCase, key: string) => {
-    const text = `${c.label} · ${c.topic}\n(Guida pag. ${c.page})\n\n` +
+    const text = `${c.label} · ${c.topic}\n(${formatPdfPage(c.page)})\n\n` +
       c.blocks.map((b) => {
         if (b.type === 'table') {
           return b.rows.map((row) => row.join(' | ')).join('\n');
@@ -179,7 +180,7 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
                         {c.label}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">
-                        Guida pag. {c.page}
+                        {formatPdfPage(c.page)}
                       </span>
                     </div>
                     <h3 className="text-base sm:text-lg font-bold text-white mt-1">

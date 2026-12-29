@@ -26,6 +26,20 @@ import { Sparkles, ShieldCheck, Heart } from 'lucide-react';
 
 const appData = appDataRaw as unknown as AppData;
 
+const VALID_ROUTES = new Set([
+  'guida',
+  'sintesi',
+  'prompt',
+  'pratica',
+  'modelli',
+  'checklist',
+  'glossario',
+  'quiz',
+  'albero',
+  'salvati',
+  'fonte',
+]);
+
 export default function App() {
   // Splash Screen: shown initially once, or on manual request
   const [showSplash, setShowSplash] = useState<boolean>(() => {
@@ -65,9 +79,21 @@ export default function App() {
         setRouteArg(undefined);
         return;
       }
-      const [route, ...rest] = hash.split('/');
-      setCurrentRoute(route || 'fonte');
-      setRouteArg(rest.length ? decodeURIComponent(rest.join('/')) : undefined);
+
+      if (hash.startsWith('tree-')) {
+        setCurrentRoute('albero');
+        setRouteArg(decodeURIComponent(hash.slice('tree-'.length)) || undefined);
+        return;
+      }
+
+      const [rawRoute, ...rest] = hash.split('/');
+      const normalizedRoute = VALID_ROUTES.has(rawRoute) ? rawRoute : 'fonte';
+      setCurrentRoute(normalizedRoute);
+      setRouteArg(
+        VALID_ROUTES.has(rawRoute) && rest.length
+          ? decodeURIComponent(rest.join('/'))
+          : undefined
+      );
     };
 
     handleHash();
@@ -88,14 +114,17 @@ export default function App() {
   }, []);
 
   const navigateTo = (route: string, arg?: string) => {
+    const targetRoute = VALID_ROUTES.has(route) ? route : 'fonte';
     if (arg) {
-      window.location.hash = `${route}/${encodeURIComponent(arg)}`;
+      window.location.hash = `${targetRoute}/${encodeURIComponent(arg)}`;
     } else {
-      window.location.hash = route;
+      window.location.hash = targetRoute;
     }
-    setCurrentRoute(route);
+    setCurrentRoute(targetRoute);
     setRouteArg(arg);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!(targetRoute === 'albero' && arg)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const toggleSave = (key: string) => {
@@ -164,7 +193,11 @@ export default function App() {
           {currentRoute === 'prompt' && (
             <PromptsView
               prompts={appData.prompts}
-              activePromptId={routeArg ? parseInt(routeArg, 10) : undefined}
+              activePromptId={
+                routeArg && !Number.isNaN(parseInt(routeArg, 10))
+                  ? parseInt(routeArg, 10)
+                  : undefined
+              }
               onSelectPrompt={(id) => navigateTo('prompt', id ? String(id) : undefined)}
               isSaved={(k) => savedKeys.includes(k)}
               onToggleSave={toggleSave}
@@ -183,6 +216,7 @@ export default function App() {
           {currentRoute === 'modelli' && (
             <ModelsView
               models={appData.models}
+              activeModelId={routeArg}
               isSaved={(k) => savedKeys.includes(k)}
               onToggleSave={toggleSave}
             />

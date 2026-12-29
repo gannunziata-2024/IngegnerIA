@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChecklistGroup } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 import { CheckSquare, RotateCcw, Copy, Check, Printer, FileDown, ShieldCheck } from 'lucide-react';
 
 interface ChecklistViewProps {
@@ -55,7 +56,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
             return `- [${isChecked ? 'x' : ' '}] ${item}`;
           })
           .join('\n');
-        return `## ${g.title} (Guida pag. ${g.page})\n${items}`;
+        return `## ${g.title} (${formatPdfPage(g.page)})\n${items}`;
       })
       .join('\n\n');
 
@@ -162,7 +163,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
                       {group.title}
                     </h3>
                     <span className="text-[11px] font-mono text-slate-400">
-                      Guida pag. {group.page}
+                      {formatPdfPage(group.page)}
                     </span>
                   </div>
                 </div>

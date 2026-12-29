@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Summary } from '../types';
+import { formatPdfPageList } from '../utils/pageFormat';
 import { 
   Layers, 
   ArrowRight, 
@@ -190,7 +191,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                           {index + 1}
                         </span>
                         <span className="text-[11px] font-mono text-slate-400">
-                          Guida pag. {s.pages?.join('–')}
+                          {formatPdfPageList(s.pages)}
                         </span>
                       </div>
                       <button
@@ -256,7 +257,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                       {item.title}
                     </h2>
                     <p className="text-xs text-sky-300 font-medium">
-                      Riferimento: Guida pag. {item.pages?.join('–')}
+                      Riferimento: {formatPdfPageList(item.pages)}
                     </p>
                   </div>
                 </div>

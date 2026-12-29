@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, BookOpen, Sparkles, CheckSquare, FileText, HelpCircle, ArrowRight, Layers } from 'lucide-react';
 import { AppData } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -255,7 +256,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       </span>
                       {res.page && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-                          Pag. {res.page}
+                          {formatPdfPage(res.page)}
                         </span>
                       )}
                     </div>

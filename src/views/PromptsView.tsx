@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PromptItem } from '../types';
+import { formatPdfPageList } from '../utils/pageFormat';
 import {
   Sparkles,
   Copy,
@@ -150,7 +151,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
                   </span>
                   <div className="truncate">
                     <div className="text-xs font-bold truncate">{p.title}</div>
-                    <div className="text-[10px] text-slate-400">PDF pag. {p.pages?.join('–')}</div>
+                    <div className="text-[10px] text-slate-400">{formatPdfPageList(p.pages)}</div>
                   </div>
                 </div>
 
@@ -178,7 +179,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-sky-400">Prompt #{current.id}</span>
-                <span className="text-[11px] text-slate-400 font-mono">PDF pag. {current.pages?.join('–')}</span>
+                <span className="text-[11px] text-slate-400 font-mono">{formatPdfPageList(current.pages)}</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
                 {current.title}

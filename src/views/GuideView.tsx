@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Chapter } from '../types';
+import { formatPdfRange } from '../utils/pageFormat';
 import { BookOpen, ExternalLink, FileText, ArrowRight, Download, Search, ShieldCheck } from 'lucide-react';
 
 interface GuideViewProps {
@@ -39,7 +40,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ chapters, onNavigate }) =>
       <div className="p-5 rounded-2xl bg-[#0f274a] border border-sky-500/25 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h3 className="font-bold text-white text-sm">Salta direttamente a una pagina del PDF</h3>
-          <p className="text-xs text-slate-300">Inserisci il numero di pagina compreso tra 1 e 57</p>
+          <p className="text-xs text-slate-300">Inserisci il numero di pagina del PDF (da 1 a 57)</p>
         </div>
 
         <form onSubmit={handlePageJump} className="flex items-center gap-2">
@@ -75,7 +76,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ chapters, onNavigate }) =>
                   {idx + 1}
                 </span>
                 <span className="text-xs font-mono text-slate-400">
-                  Pagine {ch.start}–{ch.end}
+                  {formatPdfRange(ch.start, ch.end)}
                 </span>
               </div>
 

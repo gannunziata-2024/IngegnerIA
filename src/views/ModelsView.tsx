@@ -1,20 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ContractModel } from '../types';
+import { formatPdfPage } from '../utils/pageFormat';
 import { FileText, Copy, Check, Download, Bookmark, Sliders, CheckCircle2 } from 'lucide-react';
 
 interface ModelsViewProps {
   models: ContractModel[];
+  activeModelId?: string;
   isSaved: (key: string) => boolean;
   onToggleSave: (key: string) => void;
 }
 
 export const ModelsView: React.FC<ModelsViewProps> = ({
   models,
+  activeModelId,
   isSaved,
   onToggleSave
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>(models[0]?.id || 'A.1');
+  const [selectedModelId, setSelectedModelId] = useState<string>(
+    activeModelId && models.some((m) => m.id === activeModelId)
+      ? activeModelId
+      : models[0]?.id || 'A.1'
+  );
   const [copiedMode, setCopiedMode] = useState<'all' | 'clause' | null>(null);
+
+  useEffect(() => {
+    if (activeModelId && models.some((m) => m.id === activeModelId)) {
+      setSelectedModelId(activeModelId);
+    }
+  }, [activeModelId, models]);
 
   // Live optional header variables (kept separate from the original clause text)
   const [engineerName, setEngineerName] = useState('');
@@ -34,7 +47,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
   const hasHeaderData = headerLines.length > 0;
 
   const fullDocumentText = hasHeaderData
-    ? `${headerLines.join('\n')}\n\n---\n${current.id} · ${current.title}\n${current.text}`
+    ? `${headerLines.join('\n')}\n\n---\n${current.id} · ${current.title} (${formatPdfPage(current.page)})\n${current.text}`
     : current.text;
 
   const handleClearFields = () => {
@@ -113,7 +126,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
               }`}
             >
               <div className="text-[10px] font-mono text-sky-400 uppercase font-bold">
-                Guida pag. {m.page}
+                {formatPdfPage(m.page)}
               </div>
               <div className="text-sm font-bold text-white mt-1">
                 {m.title}
@@ -248,7 +261,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
             {/* Verbatim Original Clause */}
             <div className="p-4 sm:p-5 space-y-2">
               <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                Testo originale della clausola · {current.id} (Guida pag. {current.page})
+                Testo originale della clausola · {current.id} ({formatPdfPage(current.page)})
               </div>
               <div className="text-xs sm:text-sm text-slate-200 font-mono leading-relaxed whitespace-pre-wrap">
                 {current.text}

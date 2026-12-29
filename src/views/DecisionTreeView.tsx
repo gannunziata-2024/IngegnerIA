@@ -17,29 +17,47 @@ interface DecisionTreeViewProps {
   targetNodeId?: string;
 }
 
+const PHASE_SECTION_IDS = new Set(['preliminare', 'classificazione', 'complementari', 'output']);
+
 export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
   onNavigate,
   targetNodeId
 }) => {
-  const [activeTab, setActiveTab] = useState<'map' | 'wizard' | 'diagram'>('map');
+  const [activeTab, setActiveTab] = useState<'map' | 'wizard' | 'diagram'>(
+    targetNodeId === 'wizard' || targetNodeId === 'diagram' ? targetNodeId : 'map'
+  );
   const [focusedNode, setFocusedNode] = useState<string | null>(targetNodeId || null);
 
-  useEffect(() => {
-    if (targetNodeId) {
-      setFocusedNode(targetNodeId);
-      const el = document.getElementById(`tree-${targetNodeId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+  const scrollToNode = (nodeId: string) => {
+    const el = document.getElementById(`tree-${nodeId}`);
+    if (el) {
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: PHASE_SECTION_IDS.has(nodeId) ? 'start' : 'center',
+      });
     }
+  };
+
+  useEffect(() => {
+    if (!targetNodeId) return;
+
+    if (targetNodeId === 'wizard' || targetNodeId === 'diagram') {
+      setActiveTab(targetNodeId);
+      setFocusedNode(null);
+      return;
+    }
+
+    setActiveTab('map');
+    setFocusedNode(targetNodeId);
+    const timer = window.setTimeout(() => {
+      scrollToNode(targetNodeId);
+    }, 60);
+    return () => window.clearTimeout(timer);
   }, [targetNodeId]);
 
   const handleJump = (nodeId: string) => {
     setFocusedNode(nodeId);
-    const el = document.getElementById(`tree-${nodeId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    scrollToNode(nodeId);
   };
 
   return (
@@ -120,10 +138,11 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
               { id: 'complementari', num: '03', title: 'Verifiche complementari' },
               { id: 'output', num: '04', title: 'Output e accountability' },
             ].map((p) => (
-              <a
+              <button
                 key={p.id}
-                href={`#tree-${p.id}`}
-                className="p-3 rounded-xl bg-[#0f274a] hover:bg-[#13305a] border border-sky-500/20 hover:border-sky-400 text-left transition-all group"
+                type="button"
+                onClick={() => handleJump(p.id)}
+                className="p-3 rounded-xl bg-[#0f274a] hover:bg-[#13305a] border border-sky-500/20 hover:border-sky-400 text-left transition-all group cursor-pointer"
               >
                 <div className="text-[10px] font-mono font-bold text-sky-400 group-hover:text-sky-300">
                   FASE {p.num}
@@ -131,12 +150,12 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                 <div className="text-xs font-bold text-white group-hover:text-sky-300 truncate mt-0.5">
                   {p.title}
                 </div>
-              </a>
+              </button>
             ))}
           </div>
 
           {/* FASE 01 */}
-          <section id="tree-preliminare" className="space-y-4">
+          <section id="tree-preliminare" className="space-y-4 scroll-mt-20">
             <div className="flex items-center gap-3 border-b border-sky-500/20 pb-3">
               <span className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 flex items-center justify-center font-black text-sm">
                 01
@@ -302,7 +321,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           </section>
 
           {/* FASE 02 */}
-          <section id="tree-classificazione" className="space-y-4 pt-6 border-t border-sky-500/20">
+          <section id="tree-classificazione" className="space-y-4 pt-6 border-t border-sky-500/20 scroll-mt-20">
             <div className="flex items-center gap-3 border-b border-sky-500/20 pb-3">
               <span className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 flex items-center justify-center font-black text-sm">
                 02
@@ -511,7 +530,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           </section>
 
           {/* FASE 03 */}
-          <section id="tree-complementari" className="space-y-4 pt-6 border-t border-sky-500/20">
+          <section id="tree-complementari" className="space-y-4 pt-6 border-t border-sky-500/20 scroll-mt-20">
             <div className="flex items-center gap-3 border-b border-sky-500/20 pb-3">
               <span className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 flex items-center justify-center font-black text-sm">
                 03
@@ -599,7 +618,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           </section>
 
           {/* FASE 04 OUTPUT */}
-          <section id="tree-output" className="space-y-4 pt-6 border-t border-sky-500/20">
+          <section id="tree-output" className="space-y-4 pt-6 border-t border-sky-500/20 scroll-mt-20">
             <div className="flex items-center gap-3 border-b border-sky-500/20 pb-3">
               <span className="w-9 h-9 rounded-xl bg-sky-500 text-slate-950 flex items-center justify-center font-black text-sm">
                 04
@@ -666,7 +685,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
         <div className="p-6 rounded-2xl bg-[#0f274a] border border-sky-500/25 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-white text-base">Grafico originale di pagina 50</h3>
+              <h3 className="font-bold text-white text-base">Grafico originale · Guida pag. 50 (PDF pag. 52)</h3>
               <p className="text-xs text-slate-300">Riproduzione ad alta risoluzione del diagramma CNI</p>
             </div>
             <a
