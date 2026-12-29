@@ -21,7 +21,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
   });
 
   const handleCopy = (term: GlossaryTerm) => {
-    navigator.clipboard.writeText(`${term.term} (Guida CNI pag. ${term.page}):\n${term.text}`);
+    navigator.clipboard.writeText(`${term.term} (Guida pag. ${term.page}):\n${term.text}`);
     setCopiedTerm(term.term);
     setTimeout(() => setCopiedTerm(null), 2000);
   };
@@ -32,13 +32,13 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/15 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400">
-            <span>Glossario Essenziale</span>
+            <span>Glossario essenziale</span>
             <span>·</span>
-            <span>Guida CNI pag. 8–9</span>
+            <span>Guida pag. 6–7 (PDF pag. 8–9)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <HelpCircle className="w-7 h-7 text-cyan-400" />
-            <span>Glossario Tecnico-Giuridico dell&rsquo;IA</span>
+            <span>Glossario tecnico-giuridico dell&rsquo;IA</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
             23 definizioni ufficiali per orientarsi tra i termini cardine del Regolamento Europeo AI Act, della Legge 132/2025 e dell&rsquo;Ingegneria dei Dati.
@@ -109,7 +109,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
               </div>
 
               <div className="pt-3 border-t border-sky-500/10 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                <span>Riferimento: Guida CNI</span>
+                <span>Riferimento: Guida</span>
                 <span>Pag. {t.page}</span>
               </div>
             </div>

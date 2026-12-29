@@ -21,13 +21,13 @@ export const SavedView: React.FC<SavedViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/15 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
-            <span>Area Personale</span>
+            <span>Area personale</span>
             <span>·</span>
             <span>Segnalibri</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <Bookmark className="w-7 h-7 text-sky-400 fill-current" />
-            <span>Elementi Salvati ({savedKeys.length})</span>
+            <span>Elementi salvati ({savedKeys.length})</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
             Tutti i contenuti contrassegnati con il segnalibro salvati in locale nel tuo browser per una rapida consultazione professionale.
@@ -47,7 +47,7 @@ export const SavedView: React.FC<SavedViewProps> = ({
               onClick={() => onNavigate('sintesi')}
               className="px-4 py-2 bg-sky-500 text-slate-950 font-bold text-xs rounded-xl"
             >
-              Esplora le Schede di Sintesi
+              Esplora le schede di sintesi
             </button>
           </div>
         </div>
@@ -63,30 +63,30 @@ export const SavedView: React.FC<SavedViewProps> = ({
             if (key.startsWith('summary-')) {
               const id = key.replace('summary-', '');
               const s = data.summaries.find((item) => item.id === id);
-              title = s ? s.title : `Scheda di Sintesi #${id}`;
-              subtitle = 'Scheda di Sintesi CNI';
+              title = s ? s.title : `Scheda di sintesi #${id}`;
+              subtitle = 'Scheda di sintesi CNI';
               route = 'sintesi';
               arg = id;
               Icon = Layers;
             } else if (key.startsWith('prompt-')) {
               const id = parseInt(key.replace('prompt-', ''), 10);
               const p = data.prompts.find((item) => item.id === id);
-              title = p ? p.title : `Prompt Ingegneristico #${id}`;
-              subtitle = 'Prompt Ufficiale CNI';
+              title = p ? p.title : `Prompt ingegneristico #${id}`;
+              subtitle = 'Prompt ufficiale CNI';
               route = 'prompt';
               arg = String(id);
               Icon = Sparkles;
             } else if (key.startsWith('model-')) {
               const id = key.replace('model-', '');
               const m = data.models.find((item) => item.id === id);
-              title = m ? m.title : `Modello Contrattuale #${id}`;
+              title = m ? m.title : `Modello contrattuale #${id}`;
               subtitle = 'Clausola contrattuale CNI';
               route = 'modelli';
               arg = id;
               Icon = FileText;
             } else if (key.startsWith('case-')) {
               title = key.replace('case-', '');
-              subtitle = 'Caso Pratico Operativo';
+              subtitle = 'Caso pratico operativo';
               route = 'pratica';
               Icon = Wrench;
             }

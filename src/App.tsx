@@ -228,7 +228,7 @@ export default function App() {
             <div className="space-y-1">
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <IngegneriaWordmark className="h-4 sm:h-4.5 w-auto" />
-                <span className="font-semibold text-slate-300">· Guida Pratica all'IA per l&rsquo;Ingegnere</span>
+                <span className="font-semibold text-slate-300">· Guida pratica all&rsquo;IA per l&rsquo;Ingegnere</span>
               </div>
               <p className="text-[11px] text-slate-400">
                 A cura del <strong className="text-slate-300">C3i</strong> (Comitato Italiano Ingegneria dell&rsquo;Informazione) ed edita dal <strong className="text-slate-300">CNI</strong> (Consiglio Nazionale degli Ingegneri).
@@ -240,7 +240,7 @@ export default function App() {
                 onClick={() => setShowSplash(true)}
                 className="text-sky-400 hover:underline"
               >
-                Rivedi Splash Screen
+                Rivedi splash screen
               </button>
               <span>·</span>
               <a
@@ -256,7 +256,7 @@ export default function App() {
                 onClick={() => navigateTo('fonte')}
                 className="text-slate-400 hover:text-white"
               >
-                Crediti &amp; Note
+                Crediti e note
               </button>
             </div>
           </div>

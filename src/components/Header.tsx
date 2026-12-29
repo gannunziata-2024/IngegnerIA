@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={onOpenSaved}
           className="p-2 rounded-xl bg-[#0f274a] hover:bg-[#13305a] border border-sky-500/20 text-slate-300 hover:text-white transition-colors relative"
-          title="Elementi Salvati"
+          title="Elementi salvati"
         >
           <Bookmark className="w-4 h-4" />
           {savedCount > 0 && (

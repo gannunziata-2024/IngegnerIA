@@ -53,7 +53,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (matchTitle || matchLead || matchBlocks) {
         results.push({
           category: 'sintesi',
-          categoryLabel: 'Scheda di Sintesi',
+          categoryLabel: 'Scheda di sintesi',
           title: s.title,
           snippet: s.lead || 'Approfondimento concettuale CNI',
           route: 'sintesi',
@@ -71,9 +71,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (matchTitle || matchOrigin || matchGen) {
         results.push({
           category: 'prompt',
-          categoryLabel: 'Prompt Ingegneristico',
+          categoryLabel: 'Prompt ingegneristico',
           title: p.title,
-          snippet: p.origin.slice(0, 120) + '...',
+          snippet: p.generated.slice(0, 120) + '...',
           route: 'prompt',
           arg: String(p.id),
           page: p.pages?.[0]
@@ -85,12 +85,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     data.practical.forEach((pc) => {
       const matchLabel = pc.label.toLowerCase().includes(q);
       const matchTopic = pc.topic.toLowerCase().includes(q);
-      const matchBlock = pc.blocks.some((b) => 'text' in b && b.text.toLowerCase().includes(q));
+      const matchBlock = pc.blocks.some((b) => {
+        if ('text' in b && b.text && b.text.toLowerCase().includes(q)) return true;
+        if (b.type === 'ul' && b.items.some((i) => i.toLowerCase().includes(q))) return true;
+        if (b.type === 'table' && b.rows.some((r) => r.some((cell) => cell.toLowerCase().includes(q)))) return true;
+        return false;
+      });
       if (matchLabel || matchTopic || matchBlock) {
-        const firstText = pc.blocks.find((b) => 'text' in b) as { text: string } | undefined;
+        const firstText = pc.blocks.find((b) => 'text' in b && b.text) as { text: string } | undefined;
         results.push({
           category: 'pratica',
-          categoryLabel: 'Caso Pratico',
+          categoryLabel: 'Caso pratico',
           title: `${pc.label} · ${pc.topic}`,
           snippet: firstText ? firstText.text.slice(0, 110) + '...' : pc.topic,
           route: 'pratica',
@@ -105,7 +110,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (m.title.toLowerCase().includes(q) || m.text.toLowerCase().includes(q)) {
         results.push({
           category: 'modelli',
-          categoryLabel: 'Modello Contrattuale',
+          categoryLabel: 'Modello contrattuale',
           title: m.title,
           snippet: m.text.slice(0, 110) + '...',
           route: 'modelli',
@@ -122,7 +127,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (matchTitle || matchItem) {
         results.push({
           category: 'checklist',
-          categoryLabel: 'Checklist Operativa',
+          categoryLabel: 'Checklist operativa',
           title: c.title,
           snippet: `Verifica di conformità composta da ${c.items.length} punti di controllo.`,
           route: 'checklist',
@@ -150,7 +155,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (quiz.question.toLowerCase().includes(q) || quiz.explanation.toLowerCase().includes(q)) {
         results.push({
           category: 'quiz',
-          categoryLabel: 'Domanda Quiz CNI',
+          categoryLabel: 'Domanda quiz CNI',
           title: `Parte ${quiz.part}: ${quiz.question}`,
           snippet: quiz.explanation.slice(0, 110) + '...',
           route: 'quiz',
@@ -188,7 +193,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Cerca nella Guida CNI, prompt, casi pratici, clausole, quiz..."
+            placeholder="Cerca nella Guida, prompt, casi pratici, clausole, quiz..."
             className="w-full bg-transparent text-white placeholder-slate-400 text-base focus:outline-none"
           />
           {searchTerm && (

@@ -17,6 +17,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
   });
 
   const [copied, setCopied] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   useEffect(() => {
     try {
@@ -30,9 +31,15 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
   };
 
   const resetAll = () => {
-    if (window.confirm('Vuoi davvero azzerare tutte le spunte delle checklist?')) {
-      setCheckedItems({});
-    }
+    setShowResetConfirm(true);
+  };
+
+  const confirmResetAll = () => {
+    setCheckedItems({});
+    try {
+      localStorage.removeItem('cni_checklist_state');
+    } catch {}
+    setShowResetConfirm(false);
   };
 
   const totalItems = checkGroups.reduce((acc, g) => acc + g.items.length, 0);
@@ -48,7 +55,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
             return `- [${isChecked ? 'x' : ' '}] ${item}`;
           })
           .join('\n');
-        return `## ${g.title} (Guida CNI pag. ${g.page})\n${items}`;
+        return `## ${g.title} (Guida pag. ${g.page})\n${items}`;
       })
       .join('\n\n');
 
@@ -63,16 +70,16 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/15 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
-            <span>Appendice C</span>
+            <span>Appendice B</span>
             <span>·</span>
-            <span>Guida CNI pag. 48–49</span>
+            <span>Guida pag. 45 (PDF pag. 47)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <CheckSquare className="w-7 h-7 text-teal-400" />
-            <span>Checklist Operative di Controllo Deontologico</span>
+            <span>Checklist di controllo</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
-            Protocolli di verifica obbligatoria stabiliti dal CNI prima di avviare l&rsquo;elaborazione con IA e prima della firma e consegna degli elaborati progettuali.
+            Metodo di verifica prima di avviare l’elaborazione con IA e prima della firma e consegna degli elaborati progettuali.
           </p>
         </div>
 
@@ -99,30 +106,38 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-teal-400" />
-            <h3 className="font-bold text-white text-base">Avanzamento Verifiche Deontologiche</h3>
+            <h3 className="font-bold text-white text-base">Avanzamento verifiche</h3>
           </div>
           <p className="text-xs text-slate-300">
-            Completati <strong className="text-teal-400">{completedCount}</strong> su <strong className="text-white">{totalItems}</strong> punti di controllo stabiliti dal CNI
+            Completati <strong className="text-teal-400">{completedCount}</strong> su <strong className="text-white">{totalItems}</strong> punti di controllo
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="w-48 sm:w-60 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-            <div
-              className="h-full bg-gradient-to-r from-teal-400 to-sky-400 rounded-full transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
+        <div className="flex flex-col sm:items-end gap-1.5">
+          <div className="flex items-center gap-4">
+            <div className="w-48 sm:w-60 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div
+                className="h-full bg-gradient-to-r from-teal-400 to-sky-400 rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <span className="font-mono font-bold text-teal-300 text-sm">
+              {progressPercent}%
+            </span>
+            <button
+              type="button"
+              onClick={resetAll}
+              disabled={completedCount === 0}
+              className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              title="Azzera tutte le spunte"
+              aria-label="Azzera tutte le spunte"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
           </div>
-          <span className="font-mono font-bold text-teal-300 text-sm">
-            {progressPercent}%
-          </span>
-          <button
-            onClick={resetAll}
-            className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors"
-            title="Azzera tutte le spunte"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
+          <p className="text-[11px] text-slate-400 sm:text-right">
+            L’avanzamento indica le voci selezionate e non costituisce attestazione di conformità.
+          </p>
         </div>
       </div>
 
@@ -147,7 +162,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
                       {group.title}
                     </h3>
                     <span className="text-[11px] font-mono text-slate-400">
-                      Guida CNI pag. {group.page}
+                      Guida pag. {group.page}
                     </span>
                   </div>
                 </div>
@@ -189,6 +204,34 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
           );
         })}
       </div>
+
+      {/* In-app Reset Confirmation Modal */}
+      {showResetConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-[#0f274a] border border-sky-500/30 p-6 space-y-4 shadow-2xl">
+            <h4 className="text-base font-bold text-white">Azzera checklist</h4>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Vuoi davvero azzerare tutte le {completedCount} spunte selezionate?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm(false)}
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
+              >
+                Annulla
+              </button>
+              <button
+                type="button"
+                onClick={confirmResetAll}
+                className="px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition-colors"
+              >
+                Azzera tutto
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PromptItem } from '../types';
-import { 
-  Sparkles, 
-  Copy, 
-  Check, 
-  Bookmark, 
-  RotateCcw, 
-  Sliders, 
-  FileText, 
-  ExternalLink,
-  ArrowRight
+import {
+  Sparkles,
+  Copy,
+  Check,
+  Bookmark,
+  RotateCcw,
+  Sliders,
+  Wand2
 } from 'lucide-react';
 
 interface PromptsViewProps {
@@ -28,13 +26,34 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
   onToggleSave
 }) => {
   const [selectedId, setSelectedId] = useState<number>(activePromptId || prompts[0]?.id || 1);
-  const [activeTab, setActiveTab] = useState<'origin' | 'custom' | 'generated'>('custom');
+  const [activeTab, setActiveTab] = useState<'ready' | 'metaprompt'>('ready');
   const [copied, setCopied] = useState(false);
-  const [customText, setCustomText] = useState<{ [id: number]: string }>({});
+  const [customReadyText, setCustomReadyText] = useState<{ [id: number]: string }>({});
+  const [customMetaText, setCustomMetaText] = useState<{ [id: number]: string }>({});
+
+  useEffect(() => {
+    if (activePromptId !== undefined) {
+      setSelectedId(activePromptId);
+    }
+  }, [activePromptId]);
 
   const current = prompts.find((p) => p.id === selectedId) || prompts[0];
 
-  const currentText = customText[current.id] !== undefined ? customText[current.id] : current.origin;
+  const readyText =
+    customReadyText[current.id] !== undefined ? customReadyText[current.id] : current.generated;
+  const metaText =
+    customMetaText[current.id] !== undefined ? customMetaText[current.id] : current.origin;
+
+  const displayedText = activeTab === 'ready' ? readyText : metaText;
+  const isModified =
+    activeTab === 'ready'
+      ? customReadyText[current.id] !== undefined && customReadyText[current.id] !== current.generated
+      : customMetaText[current.id] !== undefined && customMetaText[current.id] !== current.origin;
+
+  const handleSelectItem = (id: number) => {
+    setSelectedId(id);
+    onSelectPrompt(id);
+  };
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -43,26 +62,63 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
   };
 
   const handleReset = () => {
-    setCustomText((prev) => ({ ...prev, [current.id]: current.origin }));
+    if (activeTab === 'ready') {
+      setCustomReadyText((prev) => {
+        const next = { ...prev };
+        delete next[current.id];
+        return next;
+      });
+    } else {
+      setCustomMetaText((prev) => {
+        const next = { ...prev };
+        delete next[current.id];
+        return next;
+      });
+    }
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/15 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
-            <span>Appendice E</span>
+            <span>Appendice C</span>
             <span>·</span>
-            <span>Guida CNI pag. 52–55</span>
+            <span>Guida pag. 46–49 (PDF pag. 48–51)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <Sparkles className="w-7 h-7 text-amber-400" />
-            <span>Prompt Ingegneristici</span>
+            <span>Prompt ingegneristici</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
-            8 template collaudati da utilizzare con chatbot di IA generativa.
+            8 modelli operativi pronti da adattare e copiare in uno strumento di IA generativa esterno (es. ChatGPT, Claude o Gemini). Questa sezione prepara il testo: non esegue elaborazioni IA interne all’app.
           </p>
+        </div>
+      </div>
+
+      {/* 3-step quick guide */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="p-3.5 rounded-xl bg-[#0f274a] border border-sky-500/20 flex items-start gap-2.5">
+          <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">1</span>
+          <span className="text-slate-300 leading-relaxed">
+            <strong className="text-white block">Scegli l’attività</strong>
+            Seleziona uno degli 8 scenari tecnici dell’Appendice C.
+          </span>
+        </div>
+        <div className="p-3.5 rounded-xl bg-[#0f274a] border border-sky-500/20 flex items-start gap-2.5">
+          <span className="w-5 h-5 rounded-md bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">2</span>
+          <span className="text-slate-300 leading-relaxed">
+            <strong className="text-white block">Completa il prompt</strong>
+            Sostituisci <code className="text-sky-300 font-mono">[incolla qui…]</code> evitando dati personali o riservati.
+          </span>
+        </div>
+        <div className="p-3.5 rounded-xl bg-[#0f274a] border border-sky-500/20 flex items-start gap-2.5">
+          <span className="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">3</span>
+          <span className="text-slate-300 leading-relaxed">
+            <strong className="text-white block">Copia e verifica</strong>
+            Incolla nella tua IA di fiducia e controlla sempre l’output prima dell’uso.
+          </span>
         </div>
       </div>
 
@@ -71,7 +127,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
         {/* Left: Prompt Navigation List */}
         <div className="lg:col-span-4 space-y-2">
           <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400 px-2 mb-2">
-            Catalogo Prompt CNI ({prompts.length})
+            Catalogo prompt CNI ({prompts.length})
           </div>
           {prompts.map((p, idx) => {
             const active = p.id === current.id;
@@ -79,7 +135,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
             return (
               <div
                 key={p.id}
-                onClick={() => setSelectedId(p.id)}
+                onClick={() => handleSelectItem(p.id)}
                 className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all flex items-center justify-between gap-3 ${
                   active
                     ? 'bg-[#13305a] border-sky-400 text-white shadow-md'
@@ -94,7 +150,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
                   </span>
                   <div className="truncate">
                     <div className="text-xs font-bold truncate">{p.title}</div>
-                    <div className="text-[10px] text-slate-400">Guida pag. {p.pages?.join(', ')}</div>
+                    <div className="text-[10px] text-slate-400">PDF pag. {p.pages?.join('–')}</div>
                   </div>
                 </div>
 
@@ -122,7 +178,7 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-sky-400">Prompt #{current.id}</span>
-                <span className="text-[11px] text-slate-400 font-mono">Guida CNI pag. {current.pages?.join('–')}</span>
+                <span className="text-[11px] text-slate-400 font-mono">PDF pag. {current.pages?.join('–')}</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
                 {current.title}
@@ -131,13 +187,15 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => handleCopy(activeTab === 'generated' ? current.generated : currentText)}
+                type="button"
+                onClick={() => handleCopy(displayedText)}
                 className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copiato!' : 'Copia Prompt'}</span>
+                <span>{copied ? 'Copiato!' : activeTab === 'ready' ? 'Copia prompt' : 'Copia meta-prompt'}</span>
               </button>
               <button
+                type="button"
                 onClick={() => onToggleSave(`prompt-${current.id}`)}
                 className={`p-2 rounded-lg transition-colors ${
                   isSaved(`prompt-${current.id}`)
@@ -154,99 +212,118 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
           {/* Studio Tabs */}
           <div className="flex bg-[#0b1f3a] p-1 rounded-xl border border-sky-500/20 text-xs">
             <button
-              onClick={() => setActiveTab('custom')}
-              className={`flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'custom'
+              type="button"
+              onClick={() => setActiveTab('ready')}
+              className={`flex-1 py-2 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                activeTab === 'ready'
                   ? 'bg-sky-500 text-slate-950 font-bold shadow'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
-              <span>Prompt Personalizzabile</span>
+              <span>Prompt pronto all&rsquo;uso</span>
             </button>
             <button
-              onClick={() => setActiveTab('origin')}
-              className={`flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'origin'
+              type="button"
+              onClick={() => setActiveTab('metaprompt')}
+              className={`flex-1 py-2 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                activeTab === 'metaprompt'
                   ? 'bg-sky-500 text-slate-950 font-bold shadow'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Formula Originale CNI</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('generated')}
-              className={`flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'generated'
-                  ? 'bg-sky-500 text-slate-950 font-bold shadow'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Output d'Esempio Generato</span>
+              <Wand2 className="w-3.5 h-3.5" />
+              <span>Meta-prompt della Guida</span>
             </button>
           </div>
 
-          {/* Tab 1: Customizable Prompt Editor */}
-          {activeTab === 'custom' && (
+          {/* Tab 1: Ready-to-use Operational Prompt */}
+          {activeTab === 'ready' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Modifica e adatta i parametri al tuo incarico professionale:</span>
-                <button
-                  onClick={handleReset}
-                  className="flex items-center gap-1 text-sky-400 hover:underline"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Ripristina testo CNI</span>
-                </button>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+                <span>
+                  Modifica le istruzioni o incolla il contenuto al posto di <code className="text-sky-300 font-mono">[…]</code> prima di copiare:
+                </span>
+                {isModified && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="flex items-center gap-1 text-sky-400 hover:underline shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Ripristina originale</span>
+                  </button>
+                )}
               </div>
 
               <textarea
-                rows={9}
-                value={currentText}
-                onChange={(e) => setCustomText({ ...customText, [current.id]: e.target.value })}
+                rows={10}
+                value={readyText}
+                onChange={(e) => setCustomReadyText({ ...customReadyText, [current.id]: e.target.value })}
                 className="w-full p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/30 text-white font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400/40"
               />
 
               <div className="p-3 rounded-xl bg-sky-950/40 border border-sky-500/15 flex items-center justify-between gap-3 text-xs">
                 <span className="text-slate-300">
-                  Pronto da incollare in ChatGPT, Claude o Gemini.
+                  Pronto da incollare in un chatbot esterno (ChatGPT, Claude, Gemini o IA aziendale).
                 </span>
                 <button
-                  onClick={() => handleCopy(currentText)}
+                  type="button"
+                  onClick={() => handleCopy(readyText)}
                   className="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
                 >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copia testo</span>
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Copiato!' : 'Copia prompt'}</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* Tab 2: Original prompt text */}
-          {activeTab === 'origin' && (
+          {/* Tab 2: Meta-prompt from Appendice C */}
+          {activeTab === 'metaprompt' && (
             <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/20 text-xs sm:text-sm text-slate-200 font-mono leading-relaxed whitespace-pre-wrap">
-                {current.origin}
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+                <span>
+                  Richiesta originale della Guida per far generare o adattare all&rsquo;IA un prompt su misura:
+                </span>
+                {isModified && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="flex items-center gap-1 text-sky-400 hover:underline shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Ripristina originale</span>
+                  </button>
+                )}
               </div>
-              <div className="text-[11px] text-slate-400">
-                Formula testuale fedele al documento originale approvato dal CNI.
+
+              <textarea
+                rows={8}
+                value={metaText}
+                onChange={(e) => setCustomMetaText({ ...customMetaText, [current.id]: e.target.value })}
+                className="w-full p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/30 text-slate-200 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+              />
+
+              <div className="p-3 rounded-xl bg-sky-950/40 border border-sky-500/15 flex items-center justify-between gap-3 text-xs">
+                <span className="text-slate-300">
+                  Utile se vuoi chiedere all’IA di rigenerare il prompt modificandone criteri, formato o lingua.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(metaText)}
+                  className="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Copiato!' : 'Copia meta-prompt'}</span>
+                </button>
               </div>
             </div>
           )}
 
-          {/* Tab 3: Generated output */}
-          {activeTab === 'generated' && (
-            <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-[#0b1f3a] border border-emerald-500/30 text-xs sm:text-sm text-slate-200 font-sans leading-relaxed whitespace-pre-wrap max-h-[380px] overflow-y-auto">
-                {current.generated}
-              </div>
-              <div className="p-3 rounded-xl bg-amber-500/10 border-l-4 border-amber-400 text-xs text-amber-200">
-                <strong>Verifica deontologica necessaria:</strong> Questo output è puramente indicativo della risposta tipica del modello. Ogni dato numerico o citazione deve essere validato dall&rsquo;Ingegnere prima dell&rsquo;uso.
-              </div>
-            </div>
-          )}
+          <div className="p-3.5 rounded-xl bg-amber-500/10 border-l-4 border-amber-400 text-xs text-amber-200 leading-relaxed">
+            <strong>Verifica deontologica e riservatezza:</strong> prima di incollare documenti in servizi IA esterni, rimuovi dati personali o informazioni riservate se non disponi di idonea base giuridica e misure di tutela; verifica sempre calcoli, riferimenti normativi e contenuti prodotti dall’IA sotto la tua responsabilità professionale.
+          </div>
         </div>
       </div>
     </div>

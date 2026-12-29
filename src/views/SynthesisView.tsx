@@ -56,7 +56,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/15 pb-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            {selected ? selected.title : 'Schede di Sintesi Operative'}
+            {selected ? selected.title : 'Schede di sintesi operative'}
           </h1>
           <p className="text-sm text-slate-300 mt-1">
             {selected 
@@ -104,7 +104,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
             <div className="absolute top-0 right-0 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="relative z-10 space-y-4">
               <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-300 border border-sky-400/30">
-                Principio Fondamentale Deontologico
+                Principio fondamentale deontologico
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-white max-w-2xl leading-snug">
                 Supporto dell'IA. Controllo e responsabilità esclusiva dell'Ingegnere.
@@ -126,7 +126,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                 </div>
                 <div className="p-4 rounded-xl bg-sky-950/50 border border-sky-500/15">
                   <div className="w-8 h-8 rounded-lg bg-red-500/20 text-red-300 flex items-center justify-center font-bold mb-2">3</div>
-                  <h4 className="text-sm font-bold text-white mb-1">Tutela e Riservatezza</h4>
+                  <h4 className="text-sm font-bold text-white mb-1">Tutela e riservatezza</h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
                     Vietato inserire dati sensibili, particelle catastali o segreti del committente su piattaforme cloud aperte.
                   </p>
@@ -145,9 +145,9 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                 <Layers className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">Strumento Interattivo</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">Strumento interattivo</span>
                 <h3 className="font-bold text-white group-hover:text-sky-300 transition-colors text-base">
-                  Albero Decisionale AI Act (Appendice D)
+                  Albero decisionale AI Act (Appendice D)
                 </h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Naviga lo schema ufficiale CNI per qualificare il rischio dell'IA e individuare obblighi da Provider o Deployer.
@@ -165,7 +165,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">Autovalutazione</span>
                 <h3 className="font-bold text-white group-hover:text-red-300 transition-colors text-base">
-                  Simulatore Quiz Ufficiale CNI
+                  Simulatore quiz ufficiale CNI
                 </h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   50 domande a risposta multipla con spiegazioni normative e punteggio per testare le tue competenze.
@@ -256,7 +256,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                       {item.title}
                     </h2>
                     <p className="text-xs text-sky-300 font-medium">
-                      Riferimento: Guida CNI pag. {item.pages?.join('–')}
+                      Riferimento: Guida pag. {item.pages?.join('–')}
                     </p>
                   </div>
                 </div>
@@ -354,7 +354,7 @@ export const SynthesisView: React.FC<SynthesisViewProps> = ({
                         onClick={() => onNavigate('prompt')}
                         className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2 transition-all shadow-md"
                       >
-                        <span>Passa ai Prompt Ingegneristici</span>
+                        <span>Passa ai prompt ingegneristici</span>
                         <Sparkles className="w-4 h-4" />
                       </button>
                     )}
@@ -587,7 +587,7 @@ function renderSummaryBlock(block: any, key: number, onNavigate: (route: string,
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-amber-400">
             <Sparkles className="w-4 h-4" />
-            <h4 className="text-sm font-bold text-white">{block.title || 'Modelli Pronti (Appendice E)'}</h4>
+            <h4 className="text-sm font-bold text-white">{block.title || 'Modelli pronti (Appendice C)'}</h4>
           </div>
           <button
             onClick={() => onNavigate('prompt')}

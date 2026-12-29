@@ -1,8 +1,30 @@
+import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+function getLatestSourceTimestamp(): string {
+  const getMaxMtime = (targetPath: string): number => {
+    if (!fs.existsSync(targetPath)) return 0;
+    const stat = fs.statSync(targetPath);
+    if (!stat.isDirectory()) return stat.mtimeMs;
+    let max = 0;
+    for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
+      max = Math.max(max, getMaxMtime(path.join(targetPath, entry.name)));
+    }
+    return max;
+  };
+
+  const latestMs = Math.max(
+    getMaxMtime(path.resolve(__dirname, 'src')),
+    getMaxMtime(path.resolve(__dirname, 'public')),
+    getMaxMtime(path.resolve(__dirname, 'index.html')),
+  );
+
+  return new Date(latestMs > 0 ? latestMs : Date.now()).toISOString();
+}
 
 const disableHmrClientWsPlugin = (): Plugin => ({
   name: 'disable-hmr-client-ws',
@@ -26,8 +48,12 @@ const disableHmrClientWsPlugin = (): Plugin => ({
 
 export default defineConfig(() => {
   const disableHmr = process.env.DISABLE_HMR === 'true';
+  const appUpdatedAt = getLatestSourceTimestamp();
 
   return {
+    define: {
+      __APP_UPDATED_AT__: JSON.stringify(appUpdatedAt),
+    },
     plugins: [
       react(),
       tailwindcss(),

@@ -47,8 +47,10 @@ export interface PracticalCase {
   page: number;
   blocks: (
     | { type: 'p'; text: string }
+    | { type: 'li'; text: string }
     | { type: 'ul'; items: string[] }
     | { type: 'note'; title?: string; text: string }
+    | { type: 'table'; text?: string; rows: string[][] }
   )[];
 }
 

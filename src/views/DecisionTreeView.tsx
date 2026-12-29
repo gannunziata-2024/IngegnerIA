@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { 
   GitFork, 
-  HelpCircle, 
   ArrowRight, 
   CheckCircle2, 
-  AlertTriangle, 
   ShieldAlert, 
   FileText, 
-  ExternalLink, 
   Compass, 
   Layers, 
   Printer, 
-  Maximize2, 
-  Eye,
-  RefreshCw
+  Maximize2
 } from 'lucide-react';
+import { AiActWizard } from '../components/AiActWizard';
 
 interface DecisionTreeViewProps {
   onNavigate: (route: string, arg?: string) => void;
@@ -27,16 +23,6 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'map' | 'wizard' | 'diagram'>('map');
   const [focusedNode, setFocusedNode] = useState<string | null>(targetNodeId || null);
-  const [showImageModal, setShowImageModal] = useState(false);
-
-  // Wizard state
-  const [wizardStep, setWizardStep] = useState(1);
-  const [wIsAi, setWIsAi] = useState<boolean | null>(null);
-  const [wRole, setWRole] = useState<'DEPLOYER' | 'PROVIDER' | 'ALTRO'>('DEPLOYER');
-  const [wProhibited, setWProhibited] = useState<boolean | null>(null);
-  const [wRegulatedProduct, setWRegulatedProduct] = useState<boolean | null>(null);
-  const [wAnnex3, setWAnnex3] = useState<boolean | null>(null);
-  const [wIsGpai, setWIsGpai] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (targetNodeId) {
@@ -56,16 +42,6 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
     }
   };
 
-  const resetWizard = () => {
-    setWizardStep(1);
-    setWIsAi(null);
-    setWRole('DEPLOYER');
-    setWProhibited(null);
-    setWRegulatedProduct(null);
-    setWAnnex3(null);
-    setWIsGpai(null);
-  };
-
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Header */}
@@ -78,10 +54,10 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <GitFork className="w-7 h-7 text-sky-400" />
-            <span>Albero Decisionale di Qualificazione AI Act</span>
+            <span>Albero decisionale di qualificazione AI Act</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
-            Schema ufficiale CNI per qualificare il sistema di IA ai sensi del Reg. (UE) 2024/1689 (AI Act) come modificato dal Reg. (UE) 2026/1744, della Legge 132/2025 e del Codice Deontologico (artt. 13.1–13.7).
+            Schema per qualificare il sistema di IA ai sensi del Reg. (UE) 2024/1689 (AI Act) come modificato dal Reg. (UE) 2026/1744, della Legge 132/2025 e del Codice Deontologico (artt. 13.1–13.7).
           </p>
         </div>
 
@@ -107,7 +83,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Mappa Nodi</span>
+          <span>Mappa nodi</span>
         </button>
         <button
           onClick={() => setActiveTab('wizard')}
@@ -118,7 +94,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           }`}
         >
           <Compass className="w-4 h-4" />
-          <span>Wizard Guidato</span>
+          <span>Wizard guidato</span>
         </button>
         <button
           onClick={() => setActiveTab('diagram')}
@@ -129,7 +105,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>Schema Grafico</span>
+          <span>Schema grafico</span>
         </button>
       </div>
 
@@ -142,7 +118,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
               { id: 'preliminare', num: '01', title: 'Qualificazione preliminare' },
               { id: 'classificazione', num: '02', title: 'Classificazione High-Risk' },
               { id: 'complementari', num: '03', title: 'Verifiche complementari' },
-              { id: 'output', num: '04', title: 'Output & Accountability' },
+              { id: 'output', num: '04', title: 'Output e accountability' },
             ].map((p) => (
               <a
                 key={p.id}
@@ -239,7 +215,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                 }`}
               >
                 <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/30">
-                  Nodo 2 · Ruolo Professionale
+                  Nodo 2 · Ruolo professionale
                 </span>
                 <h3 className="text-base font-bold text-white mt-2 mb-2">
                   Quale ruolo hai nel ciclo di vita del sistema?
@@ -301,7 +277,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                     onClick={() => handleJump('classificazione')}
                     className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition-colors flex items-center gap-1"
                   >
-                    <span>NO · Passa alla Fase 02 Classificazione</span>
+                    <span>NO · Passa alla Fase 02 classificazione</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -421,7 +397,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                     onClick={() => handleJump('complementari')}
                     className="text-xs font-bold text-sky-400 hover:underline flex items-center gap-1"
                   >
-                    <span>Vai alle Verifiche Complementari (Fase 03)</span>
+                    <span>Vai alle verifiche complementari (Fase 03)</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -600,10 +576,10 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
               }`}
             >
               <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/30">
-                Nodo 7 · Quadro Regolatorio Aggiuntivo
+                Nodo 7 · Quadro regolatorio aggiuntivo
               </span>
               <h3 className="text-base font-bold text-white mt-2 mb-2">
-                Altre normative applicabili &amp; Doveri Deontologici
+                Altre normative applicabili e doveri deontologici
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs text-slate-300">
                 <div className="p-3 rounded-lg bg-[#0b1f3a] border border-sky-500/15">
@@ -629,7 +605,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                 04
               </span>
               <div>
-                <h2 className="text-xl font-bold text-white">Output &amp; Accountability</h2>
+                <h2 className="text-xl font-bold text-white">Output e accountability</h2>
                 <p className="text-xs text-slate-300">Esito finale del percorso di qualificazione.</p>
               </div>
             </div>
@@ -639,7 +615,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
               className="p-6 rounded-2xl bg-gradient-to-br from-[#102a4e] to-[#0f274a] border border-sky-400/40 space-y-4 shadow-xl"
             >
               <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-sky-400 text-slate-950">
-                Nodo 8 · Determinazione Obblighi e Documentazione
+                Nodo 8 · Determinazione obblighi e documentazione
               </span>
               <h3 className="text-lg font-bold text-white">
                 Conserva le evidenze e redigi il fascicolo di qualificazione (Accountability)
@@ -669,7 +645,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
                   className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Compila la Checklist Operativa</span>
+                  <span>Compila la checklist operativa</span>
                 </button>
               </div>
             </div>
@@ -679,231 +655,10 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
 
       {/* MODE 2: GUIDED WIZARD */}
       {activeTab === 'wizard' && (
-        <div className="p-6 sm:p-8 rounded-2xl bg-[#0f274a] border border-sky-500/25 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-sky-500/15 pb-4">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
-                Assistente Guidato Passo-Passo
-              </span>
-              <h2 className="text-xl font-bold text-white mt-0.5">
-                Valutazione di Conformità AI Act
-              </h2>
-            </div>
-            <button
-              onClick={resetWizard}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 flex items-center gap-1.5 transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Ricomincia</span>
-            </button>
-          </div>
-
-          {/* Stepper Progress */}
-          <div className="flex items-center gap-2">
-            {[1, 2, 3, 4, 5].map((s) => (
-              <div
-                key={s}
-                className={`h-2 flex-1 rounded-full transition-all ${
-                  wizardStep >= s ? 'bg-sky-400' : 'bg-slate-800'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Step 1: Is it AI? */}
-          {wizardStep === 1 && (
-            <div className="space-y-4">
-              <span className="text-xs font-bold text-sky-400">Fase 1 di 5 · Definizione Sistema</span>
-              <h3 className="text-lg font-bold text-white">
-                1. Il software o algoritmo rientra nella definizione di &ldquo;sistema di IA&rdquo; (art. 3)?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                È un sistema automatizzato progettato per funzionare con vari livelli di autonomia e che può mostrare adattabilità dopo l’implementazione, e che, per obiettivi espliciti o impliciti, deduce dall&rsquo;input ricevuto come generare output quali previsioni, contenuti, raccomandazioni o decisioni che possono influenzare ambienti fisici o virtuali.
-              </p>
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={() => {
-                    setWIsAi(true);
-                    setWizardStep(2);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition-all"
-                >
-                  SÌ · È un sistema di IA
-                </button>
-                <button
-                  onClick={() => {
-                    setWIsAi(false);
-                    setWizardStep(5);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition-all"
-                >
-                  NO · Semplice software deterministico / foglio calcolo
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 2: Role */}
-          {wizardStep === 2 && (
-            <div className="space-y-4">
-              <span className="text-xs font-bold text-sky-400">Fase 2 di 5 · Ruolo Professionale</span>
-              <h3 className="text-lg font-bold text-white">
-                2. Quale ruolo rivesti in relazione al sistema di IA?
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  onClick={() => {
-                    setWRole('DEPLOYER');
-                    setWizardStep(3);
-                  }}
-                  className="p-4 rounded-xl bg-[#0b1f3a] hover:bg-[#13305a] border border-sky-500/20 text-left transition-all"
-                >
-                  <strong className="block text-white text-sm">DEPLOYER (Utilizzatore Professionale)</strong>
-                  <span className="text-xs text-slate-300 mt-1 block">
-                    Utilizzi un software o modello sviluppato da terzi per svolgere perizie, calcoli, computi o progetti per conto del committente.
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setWRole('PROVIDER');
-                    setWizardStep(3);
-                  }}
-                  className="p-4 rounded-xl bg-[#0b1f3a] hover:bg-[#13305a] border border-sky-500/20 text-left transition-all"
-                >
-                  <strong className="block text-white text-sm">PROVIDER (Fornitore / Sviluppatore)</strong>
-                  <span className="text-xs text-slate-300 mt-1 block">
-                    Sviluppi o fai sviluppare un sistema di IA e lo immetti sul mercato o lo metti in servizio con il tuo marchio o nome professionale.
-                  </span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Prohibited? */}
-          {wizardStep === 3 && (
-            <div className="space-y-4">
-              <span className="text-xs font-bold text-sky-400">Fase 3 di 5 · Pratiche Vietate</span>
-              <h3 className="text-lg font-bold text-white">
-                3. Il sistema ricade nelle pratiche vietate dall&rsquo;art. 5?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Manipolazione comportamentale subliminale, social scoring o identificazione biometrica remota non conforme.
-              </p>
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={() => {
-                    setWProhibited(false);
-                    setWizardStep(4);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm"
-                >
-                  NO · Non è una pratica vietata
-                </button>
-                <button
-                  onClick={() => {
-                    setWProhibited(true);
-                    setWizardStep(5);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white font-semibold text-xs sm:text-sm"
-                >
-                  SÌ · Rientra nell'art. 5
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: High-Risk check */}
-          {wizardStep === 4 && (
-            <div className="space-y-4">
-              <span className="text-xs font-bold text-sky-400">Fase 4 di 5 · Classificazione del Rischio</span>
-              <h3 className="text-lg font-bold text-white">
-                4. È applicato a infrastrutture critiche, componenti di sicurezza o casi dell&rsquo;Allegato III?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Include: gestione di ponti, dighe, reti elettriche o idriche, dispositivi medici, DPI, oppure selezione di personale e valutazione dell’affidabilità creditizia.
-              </p>
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={() => {
-                    setWAnnex3(true);
-                    setWizardStep(5);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm"
-                >
-                  SÌ · Rientra in Allegato I o III (Alto Rischio)
-                </button>
-                <button
-                  onClick={() => {
-                    setWAnnex3(false);
-                    setWizardStep(5);
-                  }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm"
-                >
-                  NO · Strumento ordinario di studio / ufficio (Rischio Minimo)
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 5: Report outcome */}
-          {wizardStep === 5 && (
-            <div className="p-6 rounded-2xl bg-[#0b1f3a] border border-sky-500/30 space-y-4">
-              <div className="flex items-center gap-2 text-sky-400 border-b border-sky-500/15 pb-3">
-                <CheckCircle2 className="w-5 h-5 text-sky-400" />
-                <h4 className="text-base font-bold text-white">Report di Qualificazione Generato</h4>
-              </div>
-
-              {wIsAi === false ? (
-                <div className="space-y-2">
-                  <div className="text-emerald-400 font-bold text-sm">ESITO: FUORI DALL'AI ACT COME SISTEMA DI IA</div>
-                  <p className="text-xs text-slate-300">
-                    Il software non presenta l'autonomia definita dall'art. 3. Si applicano le norme ordinarie di ingegneria, contratti e il Codice Deontologico.
-                  </p>
-                </div>
-              ) : wProhibited ? (
-                <div className="space-y-2">
-                  <div className="text-red-400 font-bold text-sm">ESITO: PRATICA VIETATA (ART. 5)</div>
-                  <p className="text-xs text-slate-300">
-                    L'attività o il sistema sono vietati su tutto il territorio dell'Unione Europea. Non procedere.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4 text-xs text-slate-300">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-lg bg-[#0f274a] border border-sky-500/20">
-                      <span className="text-[10px] uppercase font-bold text-slate-400">Ruolo accertato</span>
-                      <strong className="block text-white text-sm mt-0.5">{wRole}</strong>
-                    </div>
-                    <div className="p-3 rounded-lg bg-[#0f274a] border border-sky-500/20">
-                      <span className="text-[10px] uppercase font-bold text-slate-400">Livello di Rischio</span>
-                      <strong className={`block text-sm mt-0.5 ${wAnnex3 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                        {wAnnex3 ? 'HIGH-RISK (Art. 6)' : 'NON HIGH-RISK / RISCHIO MINIMO'}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-500/20 space-y-2">
-                    <strong className="text-sky-300 block">Obblighi Primari per l&rsquo;Ingegnere:</strong>
-                    <ul className="list-disc pl-4 space-y-1">
-                      <li><strong>Human-in-the-loop:</strong> Controllo e validazione obbligatoria prima di qualsiasi firma o consegna.</li>
-                      <li><strong>Art. 13 Codice Deontologico:</strong> Trasparenza col committente se l'IA incide sostanzialmente sul lavoro.</li>
-                      <li><strong>GDPR:</strong> Verificare l'accordo sul trattamento dei dati (DPA) con il fornitore dell'IA.</li>
-                    </ul>
-                  </div>
-
-                  <div className="flex justify-end pt-2">
-                    <button
-                      onClick={() => onNavigate('checklist')}
-                      className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs"
-                    >
-                      Completa la Checklist Operativa
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <AiActWizard
+          onNavigate={onNavigate}
+          onOpenMap={() => setActiveTab('map')}
+        />
       )}
 
       {/* MODE 3: HIGH-RES DIAGRAM VIEWER */}
@@ -911,7 +666,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
         <div className="p-6 rounded-2xl bg-[#0f274a] border border-sky-500/25 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-white text-base">Grafico Originale di Pagina 50</h3>
+              <h3 className="font-bold text-white text-base">Grafico originale di pagina 50</h3>
               <p className="text-xs text-slate-300">Riproduzione ad alta risoluzione del diagramma CNI</p>
             </div>
             <a
@@ -928,7 +683,7 @@ export const DecisionTreeView: React.FC<DecisionTreeViewProps> = ({
           <div className="rounded-xl overflow-hidden border border-sky-500/20 bg-white p-2">
             <img
               src="/albero-ai-act.png"
-              alt="Albero decisionale di qualificazione AI Act, pagina 50 Guida CNI"
+              alt="Albero decisionale di qualificazione AI Act, pagina 50 Guida"
               className="w-full h-auto object-contain max-h-[750px] mx-auto rounded"
             />
           </div>

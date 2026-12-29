@@ -27,7 +27,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ chapters, onNavigate }) =>
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
             <BookOpen className="w-7 h-7 text-sky-400" />
-            <span>Guida Pratica all'IA per l&rsquo;Ingegnere</span>
+            <span>Guida pratica all&rsquo;IA per l&rsquo;Ingegnere</span>
           </h1>
           <p className="text-sm text-slate-300 mt-1 max-w-3xl">
             Indice navigabile dei 9 capitoli della Guida curata dal C3i ed edita dal CNI (aggiornamento 15 ottobre 2026), con collegamenti diretti a ciascuna pagina del testo originale.
@@ -86,7 +86,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ chapters, onNavigate }) =>
 
             <div className="pt-4 mt-4 border-t border-sky-500/10 flex items-center justify-between">
               <span className="text-[11px] text-slate-400">
-                {ch.end - ch.start + 1} facciate nel PDF
+                {ch.end - ch.start + 1} {ch.end - ch.start + 1 === 1 ? 'facciata' : 'facciate'} nel PDF
               </span>
               <a
                 href={`${SOURCE_URL}#page=${ch.start}`}

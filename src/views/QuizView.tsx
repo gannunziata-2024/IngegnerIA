@@ -211,7 +211,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
             }`}>
               <div className="flex items-center gap-2 font-bold">
                 {isCorrect ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <XCircle className="w-4 h-4 text-red-400" />}
-                <span>{isCorrect ? 'Risposta Corretta!' : 'Risposta da Rivedere'}</span>
+                <span>{isCorrect ? 'Risposta corretta!' : 'Risposta da rivedere'}</span>
               </div>
               <p>{currentQ.explanation}</p>
               {currentQ.evidence && (
@@ -235,7 +235,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
               onClick={handleNext}
               className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition-all shadow-md cursor-pointer"
             >
-              <span>{activeSession.currentIndex < activeSession.ids.length - 1 ? 'Prossima Domanda' : 'Concludi Test'}</span>
+              <span>{activeSession.currentIndex < activeSession.ids.length - 1 ? 'Prossima domanda' : 'Concludi test'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -252,9 +252,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
     return (
       <div className="space-y-8 max-w-3xl mx-auto">
         <div className="p-6 sm:p-8 rounded-2xl bg-[#0f274a] border border-sky-500/25 text-center space-y-4 shadow-xl">
-          <span className="text-xs font-bold uppercase tracking-wider text-sky-400">Riepilogo Autovalutazione</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-sky-400">Riepilogo autovalutazione</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Punteggio Finale: {score.correct} / {score.total} ({percent}%)
+            Punteggio finale: {score.correct} / {score.total} ({percent}%)
           </h2>
 
           <div className="grid grid-cols-3 gap-3 max-w-sm mx-auto pt-2">
@@ -278,7 +278,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
               className="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Nuovo Test Rapido (10 quesiti)</span>
+              <span>Nuovo test rapido (10 quesiti)</span>
             </button>
             <button
               onClick={() => setActiveSession(null)}
@@ -322,7 +322,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
               Consigliato
             </span>
             <h3 className="text-xl font-bold text-white group-hover:text-sky-300 transition-colors">
-              Test Rapido · 10 Domande
+              Test rapido · 10 domande
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               10 quesiti estratti casualmente tra tutte le 5 sezioni per una verifica immediata in 5 minuti con spiegazione su ogni risposta.
@@ -342,10 +342,10 @@ export const QuizView: React.FC<QuizViewProps> = ({ questions, onNavigate }) => 
         >
           <div className="space-y-3">
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">
-              Simulazione Completa
+              Simulazione completa
             </span>
             <h3 className="text-xl font-bold text-white group-hover:text-red-300 transition-colors">
-              Tutte le 50 Domande della Guida
+              Tutte le 50 domande della guida
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Il percorso integrale per verificare punto per punto tutti gli aspetti normativi, deontologici, sanzionatori e tecnici della Guida.

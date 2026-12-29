@@ -34,16 +34,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navItems = [
     { id: 'guida', label: 'Guida completa', icon: BookOpen, badge: '57 pag.' },
-    { id: 'sintesi', label: 'Schede di Sintesi', icon: Layers, badge: '10' },
-    { id: 'albero', label: 'Albero Decisionale AI Act', icon: GitFork, badge: 'Schema + Wizard' },
-    { id: 'prompt', label: 'Prompt Ingegneristici', icon: Sparkles, badge: '8' },
-    { id: 'pratica', label: 'Casi Pratici Operativi', icon: Wrench, badge: '65' },
-    { id: 'modelli', label: 'Modelli & Contratti', icon: FileText, badge: '3' },
-    { id: 'checklist', label: 'Checklist di Controllo', icon: CheckSquare, badge: '3' },
-    { id: 'glossario', label: 'Glossario Tecnico', icon: HelpCircle, badge: '23' },
+    { id: 'sintesi', label: 'Schede di sintesi', icon: Layers, badge: '10' },
+    { id: 'prompt', label: 'Prompt ingegneristici', icon: Sparkles, badge: '8' },
+    { id: 'pratica', label: 'Casi pratici operativi', icon: Wrench, badge: '65' },
+    { id: 'modelli', label: 'Modelli per l’Ingegnere', icon: FileText, badge: '3' },
+    { id: 'checklist', label: 'Checklist di controllo', icon: CheckSquare, badge: '3' },
+    { id: 'glossario', label: 'Glossario tecnico', icon: HelpCircle, badge: '23' },
     { id: 'quiz', label: 'Autovalutazione', icon: GraduationCap, badge: '50 quesiti' },
-    { id: 'salvati', label: 'Elementi Salvati', icon: Bookmark, badge: savedCount > 0 ? String(savedCount) : undefined },
-    { id: 'fonte', label: 'Crediti & Note', icon: Info },
+    { id: 'albero', label: 'Albero decisionale AI Act', icon: GitFork, badge: 'Wizard' },
+    { id: 'salvati', label: 'Elementi salvati', icon: Bookmark, badge: savedCount > 0 ? String(savedCount) : undefined },
+    { id: 'fonte', label: 'Crediti e note', icon: Info },
   ];
 
   const handleSelect = (id: string) => {
@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation list */}
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-400/80">
-            Strumenti della Guida
+            Strumenti
           </div>
 
           {navItems.map((item) => {
