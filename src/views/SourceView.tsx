@@ -170,7 +170,47 @@ export const SourceView: React.FC = () => {
           </div>
         </div>
 
-        {/* SECTION 4: SERVICE INFO, PRIVACY & TERMS */}
+        {/* SECTION 4: INSTITUTIONAL SOURCES */}
+        <div className="space-y-4 pt-4 border-t border-sky-500/15">
+          <div className="flex items-center gap-2 text-sky-400">
+            <Scale className="w-5 h-5" />
+            <h3 className="font-bold text-white text-base">
+              Quadro normativo e deontologico di riferimento
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
+              <div className="text-sky-400 font-bold">Regolamento (UE) 2024/1689 (AI Act)</div>
+              <p className="text-slate-300">
+                Come modificato dal Reg. (UE) 2026/1744. Stabilisce requisiti uniformi di mercato, divieti per pratiche a rischio inaccettabile e regimi di conformità per sistemi ad alto rischio.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
+              <div className="text-sky-400 font-bold">Legge 132/2025 (Italia)</div>
+              <p className="text-slate-300">
+                Disposizioni e deleghe in materia di intelligenza artificiale, tutela delle professioni intellettuali protette, vigilanza AgID/ACN e sanzioni penali (art. 26).
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
+              <div className="text-sky-400 font-bold">Codice Deontologico degli Ingegneri</div>
+              <p className="text-slate-300">
+                Articoli 13.1–13.7: riserva di competenza e giudizio intellettuale umano, divieto di delega cieca alle macchine, informativa al committente e formazione continua obbligatoria.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
+              <div className="text-sky-400 font-bold">GDPR &amp; D.Lgs. 196/2003 s.m.i.</div>
+              <p className="text-slate-300">
+                Principi di minimizzazione dei dati, limitazione della finalità e divieto di alimentazione non autorizzata di LLM con dati personali di terzi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION 5: SERVICE INFO, PRIVACY & TERMS */}
         <div className="space-y-4 pt-4 border-t border-sky-500/15">
           <div className="flex items-center gap-2 text-sky-400">
             <ShieldCheck className="w-5 h-5" />
@@ -239,43 +279,6 @@ export const SourceView: React.FC = () => {
               </div>
               <p className="text-slate-300 leading-relaxed">
                 L&rsquo;uso dell&rsquo;app è destinato alla consultazione operativa della <em>Guida pratica sull&rsquo;Intelligenza Artificiale per l&rsquo;Ingegnere</em>. Gli esiti dei percorsi interattivi, delle checklist, dei modelli e dei prompt hanno natura esclusivamente orientativa, non costituiscono attestazione di conformità né parere legale e non esonerano l&rsquo;Ingegnere dall&rsquo;obbligo di verifica autonoma e responsabilità professionale sugli elaborati.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* SECTION 5: INSTITUTIONAL SOURCES AND DISCLAIMER */}
-        <div className="space-y-4 pt-4 border-t border-sky-500/15">
-          <h3 className="font-bold text-white text-base">
-            Quadro normativo e deontologico di riferimento
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
-              <div className="text-sky-400 font-bold">Regolamento (UE) 2024/1689 (AI Act)</div>
-              <p className="text-slate-300">
-                Come modificato dal Reg. (UE) 2026/1744. Stabilisce requisiti uniformi di mercato, divieti per pratiche a rischio inaccettabile e regimi di conformità per sistemi ad alto rischio.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
-              <div className="text-sky-400 font-bold">Legge 132/2025 (Italia)</div>
-              <p className="text-slate-300">
-                Disposizioni e deleghe in materia di intelligenza artificiale, tutela delle professioni intellettuali protette, vigilanza AgID/ACN e sanzioni penali (art. 26).
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
-              <div className="text-sky-400 font-bold">Codice Deontologico degli Ingegneri</div>
-              <p className="text-slate-300">
-                Articoli 13.1–13.7: riserva di competenza e giudizio intellettuale umano, divieto di delega cieca alle macchine, informativa al committente e formazione continua obbligatoria.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#0b1f3a] border border-sky-500/15 space-y-1">
-              <div className="text-sky-400 font-bold">GDPR &amp; D.Lgs. 196/2003 s.m.i.</div>
-              <p className="text-slate-300">
-                Principi di minimizzazione dei dati, limitazione della finalità e divieto di alimentazione non autorizzata di LLM con dati personali di terzi.
               </p>
             </div>
           </div>
