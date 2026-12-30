@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import appDataRaw from './data/appData.json';
 import { AppData } from './types';
 import { SplashScreen } from './components/SplashScreen';
@@ -50,8 +50,37 @@ export default function App() {
     }
   });
 
-  // Mobile sidebar drawer
+  // Mobile sidebar drawer & desktop breakpoint (matches Tailwind lg: 1024px)
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mainContentRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsDesktop(e.matches);
+      if (e.matches) {
+        setSidebarOpen(false);
+      }
+    };
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  const handleCloseSidebarWithFocus = useCallback(() => {
+    setSidebarOpen(false);
+    window.requestAnimationFrame(() => {
+      menuButtonRef.current?.focus();
+    });
+  }, []);
+
+  const handleFocusMainContent = useCallback(() => {
+    mainContentRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // Routing
   const [currentRoute, setCurrentRoute] = useState<string>('fonte');
@@ -149,6 +178,8 @@ export default function App() {
     return <SplashScreen onFinish={handleSplashFinish} />;
   }
 
+  const isMobileDrawerOpen = !isDesktop && sidebarOpen;
+
   return (
     <div className="min-h-screen bg-[#0b1f3a] text-slate-100 flex flex-col bg-tech-grid selection:bg-sky-500 selection:text-white">
       {/* Sidebar navigation */}
@@ -157,13 +188,22 @@ export default function App() {
         onNavigate={navigateTo}
         savedCount={savedKeys.length}
         isOpen={sidebarOpen}
+        isDesktop={isDesktop}
         onClose={() => setSidebarOpen(false)}
+        onCloseWithFocusReturn={handleCloseSidebarWithFocus}
+        onAfterMobileNavigate={handleFocusMainContent}
       />
 
       {/* Main Container */}
-      <div className="flex-1 lg:ml-72 flex flex-col min-w-0">
+      <div
+        inert={isMobileDrawerOpen}
+        aria-hidden={isMobileDrawerOpen ? true : undefined}
+        className="flex-1 lg:ml-72 flex flex-col min-w-0"
+      >
         <Header
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          isSidebarOpen={isMobileDrawerOpen}
+          menuButtonRef={menuButtonRef}
           onOpenSearch={() => setSearchOpen(true)}
           onReopenSplash={() => setShowSplash(true)}
           savedCount={savedKeys.length}
@@ -171,7 +211,12 @@ export default function App() {
         />
 
         {/* View Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main
+          ref={mainContentRef}
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none"
+        >
           {currentRoute === 'sintesi' && (
             <SynthesisView
               summaries={appData.summaries}

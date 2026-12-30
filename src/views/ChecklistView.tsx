@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChecklistGroup } from '../types';
 import { formatPdfPage } from '../utils/pageFormat';
-import { CheckSquare, RotateCcw, Copy, Check, Printer, FileDown, ShieldCheck } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
+import { CheckSquare, RotateCcw, Copy, Check, Printer, ShieldCheck, AlertCircle } from 'lucide-react';
 
 interface ChecklistViewProps {
   checkGroups: ChecklistGroup[];
@@ -17,14 +18,21 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
     }
   });
 
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
       localStorage.setItem('cni_checklist_state', JSON.stringify(checkedItems));
     } catch {}
   }, [checkedItems]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const toggleCheck = (groupIndex: number, itemIndex: number) => {
     const key = `${groupIndex}-${itemIndex}`;
@@ -47,7 +55,7 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
   const completedCount = Object.values(checkedItems).filter(Boolean).length;
   const progressPercent = totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
 
-  const handleExportMarkdown = () => {
+  const handleCopyMarkdown = async () => {
     const md = checkGroups
       .map((g, gIdx) => {
         const items = g.items
@@ -60,9 +68,10 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
       })
       .join('\n\n');
 
-    navigator.clipboard.writeText(md);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const ok = await copyToClipboard(md);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyStatus(ok ? 'copied' : 'error');
+    copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2500);
   };
 
   return (
@@ -86,11 +95,33 @@ export const ChecklistView: React.FC<ChecklistViewProps> = ({ checkGroups }) => 
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={handleExportMarkdown}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            type="button"
+            onClick={handleCopyMarkdown}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+              copyStatus === 'error'
+                ? 'bg-red-950/70 hover:bg-red-900/70 text-red-200 border border-red-500/40'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+            }`}
+            title={
+              copyStatus === 'error'
+                ? 'Impossibile copiare negli appunti. Verifica i permessi del browser.'
+                : 'Copia la checklist in formato Markdown negli appunti'
+            }
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copiato Markdown!' : 'Esporta Markdown'}</span>
+            {copyStatus === 'copied' ? (
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+            ) : copyStatus === 'error' ? (
+              <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {copyStatus === 'copied'
+                ? 'Markdown copiato!'
+                : copyStatus === 'error'
+                ? 'Copia non riuscita'
+                : 'Copia Markdown'}
+            </span>
           </button>
           <button
             onClick={() => window.print()}

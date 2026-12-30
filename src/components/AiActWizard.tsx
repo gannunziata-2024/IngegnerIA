@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { copyToClipboard } from '../utils/clipboard';
 import {
+  AlertCircle,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
@@ -410,7 +412,14 @@ export const AiActWizard: React.FC<AiActWizardProps> = ({ onNavigate, onOpenMap 
   const [isGpaiProvider, setIsGpaiProvider] = useState<boolean | null>(null);
   const [otherLaws, setOtherLaws] = useState<OtherLawKey[]>([]);
 
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const currentPhase = getPhaseForStep(step);
   const isEarlyExit = step === 'summary' && (isAi === false || prohibited === true);
@@ -449,7 +458,8 @@ export const AiActWizard: React.FC<AiActWizardProps> = ({ onNavigate, onOpenMap 
     setInvolvesGpai(null);
     setIsGpaiProvider(null);
     setOtherLaws([]);
-    setCopied(false);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyStatus('idle');
   };
 
   const toggleTransparency = (id: TransparencyKey) => {
@@ -619,13 +629,10 @@ export const AiActWizard: React.FC<AiActWizardProps> = ({ onNavigate, onOpenMap 
     lines.push('Percorso seguito:');
     trace.forEach((t) => lines.push(`- ${t.label}: ${t.value}`));
 
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Clipboard API non disponibile nell'ambiente corrente
-    }
+    const ok = await copyToClipboard(lines.join('\n'));
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyStatus(ok ? 'copied' : 'error');
+    copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2500);
   };
 
   return (
@@ -1536,13 +1543,23 @@ export const AiActWizard: React.FC<AiActWizardProps> = ({ onNavigate, onOpenMap 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sky-500/15">
               <div className="flex flex-wrap gap-2">
                 <button
+                  type="button"
                   onClick={handleCopySummary}
-                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
+                  className={`px-3.5 py-2 rounded-xl font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${
+                    copyStatus === 'error'
+                      ? 'bg-red-950/70 hover:bg-red-900/70 text-red-200 border border-red-500/40'
+                      : 'bg-slate-800 hover:bg-slate-700 text-slate-100'
+                  }`}
                 >
-                  {copied ? (
+                  {copyStatus === 'copied' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
                       <span>Riepilogo copiato</span>
+                    </>
+                  ) : copyStatus === 'error' ? (
+                    <>
+                      <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                      <span>Copia non riuscita</span>
                     </>
                   ) : (
                     <>

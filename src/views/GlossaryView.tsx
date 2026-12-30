@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { GlossaryTerm } from '../types';
 import { formatPdfPage } from '../utils/pageFormat';
-import { HelpCircle, Search, Copy, Check, Bookmark } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
+import { HelpCircle, Search, Copy, Check, AlertCircle } from 'lucide-react';
 
 interface GlossaryViewProps {
   terms: GlossaryTerm[];
@@ -10,7 +11,14 @@ interface GlossaryViewProps {
 export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLetter, setSelectedLetter] = useState<string>('TUTTI');
-  const [copiedTerm, setCopiedTerm] = useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{ term: string; status: 'copied' | 'error' } | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const letters = ['TUTTI', ...Array.from(new Set(terms.map((t) => t.term[0].toUpperCase()))).sort()];
 
@@ -21,10 +29,11 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
     return matchLetter && matchSearch;
   });
 
-  const handleCopy = (term: GlossaryTerm) => {
-    navigator.clipboard.writeText(`${term.term} (${formatPdfPage(term.page)}):\n${term.text}`);
-    setCopiedTerm(term.term);
-    setTimeout(() => setCopiedTerm(null), 2000);
+  const handleCopy = async (term: GlossaryTerm) => {
+    const ok = await copyToClipboard(`${term.term} (${formatPdfPage(term.page)}):\n${term.text}`);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyFeedback({ term: term.term, status: ok ? 'copied' : 'error' });
+    copyTimerRef.current = window.setTimeout(() => setCopyFeedback(null), 2500);
   };
 
   return (
@@ -85,7 +94,8 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
       {/* Terms Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((t) => {
-          const isCopied = copiedTerm === t.term;
+          const isCopied = copyFeedback?.term === t.term && copyFeedback.status === 'copied';
+          const isCopyError = copyFeedback?.term === t.term && copyFeedback.status === 'error';
           return (
             <div
               key={t.term}
@@ -97,11 +107,29 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ terms }) => {
                     {t.term}
                   </h3>
                   <button
+                    type="button"
                     onClick={() => handleCopy(t)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-                    title="Copia definizione"
+                    className={`p-1.5 rounded-lg transition-colors ${
+                      isCopyError
+                        ? 'text-red-400 bg-red-950/40'
+                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    }`}
+                    title={
+                      isCopyError
+                        ? 'Copia non riuscita. Verifica i permessi del browser.'
+                        : isCopied
+                        ? 'Definizione copiata!'
+                        : 'Copia definizione'
+                    }
+                    aria-label={isCopyError ? 'Copia non riuscita' : isCopied ? 'Definizione copiata' : 'Copia definizione'}
                   >
-                    {isCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                    {isCopied ? (
+                      <Check className="w-4 h-4 text-emerald-400" />
+                    ) : isCopyError ? (
+                      <AlertCircle className="w-4 h-4 text-red-400" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">

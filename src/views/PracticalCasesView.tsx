@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PracticalCase } from '../types';
 import { formatPdfPage } from '../utils/pageFormat';
-import { Wrench, Search, Bookmark, Copy, Check, Filter, X } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
+import { Wrench, Search, Bookmark, Copy, Check, Filter, X, AlertCircle } from 'lucide-react';
 
 interface PracticalCasesViewProps {
   cases: PracticalCase[];
@@ -18,11 +19,18 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic || 'Tutti');
   const [searchTerm, setSearchTerm] = useState('');
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{ key: string; status: 'copied' | 'error' } | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setSelectedTopic(initialTopic || 'Tutti');
   }, [initialTopic]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const indexedCases = useMemo(
     () =>
@@ -57,7 +65,7 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
     });
   }, [indexedCases, selectedTopic, searchTerm]);
 
-  const handleCopy = (c: PracticalCase, key: string) => {
+  const handleCopy = async (c: PracticalCase, key: string) => {
     const text = `${c.label} · ${c.topic}\n(${formatPdfPage(c.page)})\n\n` +
       c.blocks.map((b) => {
         if (b.type === 'table') {
@@ -67,9 +75,10 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
         if (b.type === 'ul') return b.items.map((i) => `• ${i}`).join('\n');
         return '';
       }).filter(Boolean).join('\n\n');
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+    const ok = await copyToClipboard(text);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyFeedback({ key, status: ok ? 'copied' : 'error' });
+    copyTimerRef.current = window.setTimeout(() => setCopyFeedback(null), 2500);
   };
 
   return (
@@ -166,7 +175,8 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
         <div key="cases-list" className="space-y-4">
           {filtered.map(({ item: c, key }) => {
             const saved = isSaved(key);
-            const isCopied = copiedKey === key;
+            const isCopied = copyFeedback?.key === key && copyFeedback.status === 'copied';
+            const isCopyError = copyFeedback?.key === key && copyFeedback.status === 'error';
 
             return (
               <div
@@ -190,11 +200,29 @@ export const PracticalCasesView: React.FC<PracticalCasesViewProps> = ({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleCopy(c, key)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-                      title="Copia testo del caso pratico"
+                      className={`p-1.5 rounded-lg transition-colors ${
+                        isCopyError
+                          ? 'text-red-400 bg-red-950/40'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                      }`}
+                      title={
+                        isCopyError
+                          ? 'Copia non riuscita. Verifica i permessi del browser.'
+                          : isCopied
+                          ? 'Testo copiato!'
+                          : 'Copia testo del caso pratico'
+                      }
+                      aria-label={isCopyError ? 'Copia non riuscita' : isCopied ? 'Testo copiato' : 'Copia testo del caso pratico'}
                     >
-                      {isCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                      {isCopied ? (
+                        <Check className="w-4 h-4 text-emerald-400" />
+                      ) : isCopyError ? (
+                        <AlertCircle className="w-4 h-4 text-red-400" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
                     </button>
                     <button
                       onClick={() => onToggleSave(key)}

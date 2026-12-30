@@ -1,19 +1,18 @@
-import React from 'react';
-import { 
-  Layers, 
-  GitFork, 
-  Sparkles, 
-  Wrench, 
-  FileText, 
-  CheckSquare, 
-  BookOpen, 
-  HelpCircle, 
-  GraduationCap, 
-  Bookmark, 
+import React, { useEffect, useRef } from 'react';
+import {
+  Layers,
+  GitFork,
+  Sparkles,
+  Wrench,
+  FileText,
+  CheckSquare,
+  BookOpen,
+  HelpCircle,
+  GraduationCap,
+  Bookmark,
   Info,
   ExternalLink,
-  ChevronRight,
-  ShieldCheck
+  X
 } from 'lucide-react';
 import { BrandLogo, IngegneriaWordmark } from './BrandLogo';
 
@@ -22,7 +21,10 @@ interface SidebarProps {
   onNavigate: (route: string) => void;
   savedCount: number;
   isOpen: boolean;
+  isDesktop: boolean;
   onClose: () => void;
+  onCloseWithFocusReturn: () => void;
+  onAfterMobileNavigate?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -30,8 +32,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   savedCount,
   isOpen,
-  onClose
+  isDesktop,
+  onClose,
+  onCloseWithFocusReturn,
+  onAfterMobileNavigate,
 }) => {
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const asideRef = useRef<HTMLElement | null>(null);
+
+  const isDrawerOpen = !isDesktop && isOpen;
+  const isHidden = !isDesktop && !isOpen;
+
   const navItems = [
     { id: 'guida', label: 'Guida completa', icon: BookOpen, badge: '57 pag.' },
     { id: 'sintesi', label: 'Schede di sintesi', icon: Layers, badge: '10' },
@@ -46,38 +57,96 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'fonte', label: 'Crediti e note', icon: Info },
   ];
 
+  // Move focus into the drawer when opened on mobile, and allow closing with Escape
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseWithFocusReturn();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDrawerOpen, onCloseWithFocusReturn]);
+
+  // If the sidebar becomes hidden while focused inside it, blur the active element cleanly
+  useEffect(() => {
+    if (isHidden && asideRef.current?.contains(document.activeElement)) {
+      (document.activeElement as HTMLElement | null)?.blur();
+    }
+  }, [isHidden]);
+
   const handleSelect = (id: string) => {
     onNavigate(id);
-    onClose();
+    if (!isDesktop) {
+      onClose();
+      window.requestAnimationFrame(() => {
+        onAfterMobileNavigate?.();
+      });
+    }
   };
 
   return (
     <>
       {/* Mobile backdrop */}
-      {isOpen && (
-        <div 
-          onClick={onClose}
+      {isDrawerOpen && (
+        <div
+          onClick={onCloseWithFocusReturn}
+          aria-hidden="true"
           className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 w-72 bg-[#0b1f3a] border-r border-sky-500/20 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+        ref={asideRef}
+        id="main-sidebar"
+        inert={isHidden}
+        aria-hidden={isHidden ? true : undefined}
+        role={isDrawerOpen ? 'dialog' : undefined}
+        aria-modal={isDrawerOpen ? true : undefined}
+        aria-label={isDrawerOpen ? 'Menu di navigazione' : undefined}
+        className={`fixed top-0 bottom-0 left-0 z-40 w-72 bg-[#0b1f3a] border-r border-sky-500/20 flex flex-col transition-[transform,visibility] duration-300 ease-in-out lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+          isOpen
+            ? 'translate-x-0 visible pointer-events-auto'
+            : '-translate-x-full invisible pointer-events-none'
         }`}
       >
         {/* Brand Area */}
-        <div className="p-5 border-b border-sky-500/15 bg-[#102a4e]/60">
-          <button 
-            onClick={() => handleSelect('sintesi')} 
-            className="text-left w-full cursor-pointer hover:opacity-95 transition-opacity"
+        <div className="p-5 border-b border-sky-500/15 bg-[#102a4e]/60 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => handleSelect('sintesi')}
+            className="text-left flex-1 min-w-0 cursor-pointer hover:opacity-95 transition-opacity"
           >
             <BrandLogo size="md" animated={true} />
+          </button>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onCloseWithFocusReturn}
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-sky-950/60 lg:hidden shrink-0"
+            aria-label="Chiudi menu di navigazione"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation list */}
-        <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav
+          aria-label="Navigazione principale"
+          className="flex-1 overflow-y-auto py-4 px-3 space-y-1"
+        >
           <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-400/80">
             Strumenti
           </div>
@@ -88,6 +157,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => handleSelect(item.id)}
                 className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                   active
@@ -101,8 +172,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 {item.badge && (
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono shrink-0 ${
-                    active 
-                      ? 'bg-sky-400 text-slate-950 font-bold' 
+                    active
+                      ? 'bg-sky-400 text-slate-950 font-bold'
                       : 'bg-slate-800 text-slate-400'
                   }`}>
                     {item.badge}
@@ -111,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             );
           })}
-        </div>
+        </nav>
 
         {/* Sidebar Footer info */}
         <div className="p-4 border-t border-sky-500/15 bg-[#0f274a]/70">

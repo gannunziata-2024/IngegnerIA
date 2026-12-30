@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PromptItem } from '../types';
 import { formatPdfPageList } from '../utils/pageFormat';
+import { copyToClipboard } from '../utils/clipboard';
 import {
   Sparkles,
   Copy,
@@ -8,7 +9,8 @@ import {
   Bookmark,
   RotateCcw,
   Sliders,
-  Wand2
+  Wand2,
+  AlertCircle
 } from 'lucide-react';
 
 interface PromptsViewProps {
@@ -28,15 +30,22 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
 }) => {
   const [selectedId, setSelectedId] = useState<number>(activePromptId || prompts[0]?.id || 1);
   const [activeTab, setActiveTab] = useState<'ready' | 'metaprompt'>('ready');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [customReadyText, setCustomReadyText] = useState<{ [id: number]: string }>({});
   const [customMetaText, setCustomMetaText] = useState<{ [id: number]: string }>({});
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (activePromptId !== undefined) {
       setSelectedId(activePromptId);
     }
   }, [activePromptId]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const current = prompts.find((p) => p.id === selectedId) || prompts[0];
 
@@ -56,10 +65,11 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
     onSelectPrompt(id);
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async (text: string) => {
+    const ok = await copyToClipboard(text);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyStatus(ok ? 'copied' : 'error');
+    copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2500);
   };
 
   const handleReset = () => {
@@ -190,10 +200,28 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopy(displayedText)}
-                className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
+                className={`px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md ${
+                  copyStatus === 'error'
+                    ? 'bg-red-500 hover:bg-red-400 text-white'
+                    : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                }`}
               >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copiato!' : activeTab === 'ready' ? 'Copia prompt' : 'Copia meta-prompt'}</span>
+                {copyStatus === 'copied' ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : copyStatus === 'error' ? (
+                  <AlertCircle className="w-3.5 h-3.5" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {copyStatus === 'copied'
+                    ? 'Copiato!'
+                    : copyStatus === 'error'
+                    ? 'Copia non riuscita'
+                    : activeTab === 'ready'
+                    ? 'Copia prompt'
+                    : 'Copia meta-prompt'}
+                </span>
               </button>
               <button
                 type="button"
@@ -271,10 +299,26 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopy(readyText)}
-                  className="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
+                  className={`px-3 py-1.5 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0 ${
+                    copyStatus === 'error'
+                      ? 'bg-red-500 hover:bg-red-400 text-white'
+                      : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                  }`}
                 >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copiato!' : 'Copia prompt'}</span>
+                  {copyStatus === 'copied' ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : copyStatus === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {copyStatus === 'copied'
+                      ? 'Copiato!'
+                      : copyStatus === 'error'
+                      ? 'Copia non riuscita'
+                      : 'Copia prompt'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -313,10 +357,26 @@ export const PromptsView: React.FC<PromptsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopy(metaText)}
-                  className="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
+                  className={`px-3 py-1.5 font-bold rounded-lg transition-colors flex items-center gap-1.5 shrink-0 ${
+                    copyStatus === 'error'
+                      ? 'bg-red-500 hover:bg-red-400 text-white'
+                      : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                  }`}
                 >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copiato!' : 'Copia meta-prompt'}</span>
+                  {copyStatus === 'copied' ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : copyStatus === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {copyStatus === 'copied'
+                      ? 'Copiato!'
+                      : copyStatus === 'error'
+                      ? 'Copia non riuscita'
+                      : 'Copia meta-prompt'}
+                  </span>
                 </button>
               </div>
             </div>

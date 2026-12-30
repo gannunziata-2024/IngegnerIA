@@ -63,6 +63,7 @@ export default defineConfig(() => {
         includeAssets: ['favicon.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'albero-ai-act.png'],
         manifest: {
           id: '/',
+          lang: 'it',
           name: "IngegnerIA - Guida Pratica all'IA per l'Ingegnere",
           short_name: 'IngegnerIA',
           description: "App di supporto agli ingegneri per un utilizzo consapevole e deontologico dell'intelligenza artificiale (C3i / CNI).",

@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ContractModel } from '../types';
 import { formatPdfPage } from '../utils/pageFormat';
-import { FileText, Copy, Check, Download, Bookmark, Sliders, CheckCircle2 } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
+import { FileText, Copy, Check, Download, Bookmark, Sliders, AlertCircle } from 'lucide-react';
 
 interface ModelsViewProps {
   models: ContractModel[];
@@ -21,13 +22,20 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
       ? activeModelId
       : models[0]?.id || 'A.1'
   );
-  const [copiedMode, setCopiedMode] = useState<'all' | 'clause' | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{ mode: 'all' | 'clause'; status: 'copied' | 'error' } | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (activeModelId && models.some((m) => m.id === activeModelId)) {
       setSelectedModelId(activeModelId);
     }
   }, [activeModelId, models]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Live optional header variables (kept separate from the original clause text)
   const [engineerName, setEngineerName] = useState('');
@@ -57,11 +65,12 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
     setAssignmentScope('');
   };
 
-  const handleCopy = (mode: 'all' | 'clause') => {
+  const handleCopy = async (mode: 'all' | 'clause') => {
     const content = mode === 'clause' ? current.text : fullDocumentText;
-    navigator.clipboard.writeText(content);
-    setCopiedMode(mode);
-    setTimeout(() => setCopiedMode(null), 2000);
+    const ok = await copyToClipboard(content);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopyFeedback({ mode, status: ok ? 'copied' : 'error' });
+    copyTimerRef.current = window.setTimeout(() => setCopyFeedback(null), 2500);
   };
 
   const handleDownload = () => {
@@ -95,11 +104,30 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => handleCopy('all')}
-            className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md"
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md ${
+              copyFeedback?.mode === 'all' && copyFeedback.status === 'error'
+                ? 'bg-red-500 hover:bg-red-400 text-white'
+                : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+            }`}
           >
-            {copiedMode === 'all' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedMode === 'all' ? 'Copiato!' : hasHeaderData ? 'Copia con intestazione' : 'Copia clausola'}</span>
+            {copyFeedback?.mode === 'all' && copyFeedback.status === 'copied' ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : copyFeedback?.mode === 'all' && copyFeedback.status === 'error' ? (
+              <AlertCircle className="w-3.5 h-3.5" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {copyFeedback?.mode === 'all' && copyFeedback.status === 'copied'
+                ? 'Copiato!'
+                : copyFeedback?.mode === 'all' && copyFeedback.status === 'error'
+                ? 'Copia non riuscita'
+                : hasHeaderData
+                ? 'Copia con intestazione'
+                : 'Copia clausola'}
+            </span>
           </button>
           <button
             onClick={handleDownload}
@@ -218,11 +246,27 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopy('clause')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 transition-colors"
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${
+                  copyFeedback?.mode === 'clause' && copyFeedback.status === 'error'
+                    ? 'bg-red-950/70 hover:bg-red-900/70 text-red-200 border border-red-500/40'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                }`}
                 title="Copia soltanto il testo originale della clausola"
               >
-                {copiedMode === 'clause' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedMode === 'clause' ? 'Copiata!' : 'Solo clausola'}</span>
+                {copyFeedback?.mode === 'clause' && copyFeedback.status === 'copied' ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : copyFeedback?.mode === 'clause' && copyFeedback.status === 'error' ? (
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {copyFeedback?.mode === 'clause' && copyFeedback.status === 'copied'
+                    ? 'Copiata!'
+                    : copyFeedback?.mode === 'clause' && copyFeedback.status === 'error'
+                    ? 'Errore copia'
+                    : 'Solo clausola'}
+                </span>
               </button>
               <button
                 type="button"
@@ -274,10 +318,28 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
             <button
               type="button"
               onClick={() => handleCopy('all')}
-              className="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-colors flex items-center gap-1.5"
+              className={`px-3.5 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
+                copyFeedback?.mode === 'all' && copyFeedback.status === 'error'
+                  ? 'bg-red-500 hover:bg-red-400 text-white'
+                  : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+              }`}
             >
-              {copiedMode === 'all' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedMode === 'all' ? 'Copiato!' : hasHeaderData ? 'Copia intestazione e clausola' : 'Copia clausola'}</span>
+              {copyFeedback?.mode === 'all' && copyFeedback.status === 'copied' ? (
+                <Check className="w-3.5 h-3.5" />
+              ) : copyFeedback?.mode === 'all' && copyFeedback.status === 'error' ? (
+                <AlertCircle className="w-3.5 h-3.5" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {copyFeedback?.mode === 'all' && copyFeedback.status === 'copied'
+                  ? 'Copiato!'
+                  : copyFeedback?.mode === 'all' && copyFeedback.status === 'error'
+                  ? 'Copia non riuscita'
+                  : hasHeaderData
+                  ? 'Copia intestazione e clausola'
+                  : 'Copia clausola'}
+              </span>
             </button>
           </div>
         </div>

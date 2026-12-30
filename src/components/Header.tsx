@@ -5,6 +5,8 @@ import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
+  isSidebarOpen: boolean;
+  menuButtonRef: React.RefObject<HTMLButtonElement | null>;
   onOpenSearch: () => void;
   onReopenSplash: () => void;
   savedCount: number;
@@ -13,6 +15,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   onToggleSidebar,
+  isSidebarOpen,
+  menuButtonRef,
   onOpenSearch,
   onReopenSplash,
   savedCount,
@@ -23,9 +27,13 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Left: Mobile hamburger & small logo on mobile */}
       <div className="flex items-center gap-3">
         <button
+          ref={menuButtonRef}
+          type="button"
           onClick={onToggleSidebar}
           className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-sky-950/60 lg:hidden"
-          aria-label="Apri menu di navigazione"
+          aria-expanded={isSidebarOpen}
+          aria-controls="main-sidebar"
+          aria-label={isSidebarOpen ? 'Chiudi menu di navigazione' : 'Apri menu di navigazione'}
         >
           <Menu className="w-5 h-5" />
         </button>
